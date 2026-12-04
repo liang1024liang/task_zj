@@ -9,7 +9,6 @@ import (
 	"time"
 	"utils"
 	_ "webface/routers"
-	"webface/tick"
 
 	"github.com/astaxie/beego"
 	"github.com/astaxie/beego/logs"
@@ -77,7 +76,6 @@ func main() {
 		println("InitEvent", err)
 		return
 	}
-	go tick.TaskRun()
 	//启动服务器
 	l.Println("start webface")
 	beego.Run()

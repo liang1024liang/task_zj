@@ -63,7 +63,7 @@ func doSendMsg(t time.Time, lock string) {
 		if taskInfo.Step > taskInfo.SendNum {
 			continue
 		}
-		num := cache.ScardDataPackListCount(taskInfo.DataPackId)
+		num := cache.ScardDataPackListCount(taskInfo.Uid, taskInfo.DataPackId)
 		if num == 0 {
 			//没有数据了
 			err := sendmsg.UpSendMsgInfo(bson.M{"task_id": taskInfo.TaskId, "status": int64(2)}, bson.M{"status": int64(4), "reason": "粉丝数据不足"}, taskInfo.Uid)
