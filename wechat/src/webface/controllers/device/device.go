@@ -121,3 +121,25 @@ func (this *DeviceController) SortGroup() {
 	}
 	this.JsonResult(goError.SuccRsp, rsp)
 }
+
+// 查看设备数量
+func (this *DeviceController) GetDevicesInfo() {
+	req := &info.NullReq{}
+	if len(this.Ctx.Input.RequestBody) != 0 {
+		err := jsoniter.Unmarshal(this.Ctx.Input.RequestBody, &req)
+		if err != nil {
+			this.JsonResult(goError.GLOBAL_INVALIDPARAM, nil)
+			return
+		}
+	}
+	member := &device.DeviceServer{
+		Sess: this.Sess,
+	}
+	rsp := &info.GetDevicesInfoRsp{}
+	erro := member.GetDevicesInfo(req, rsp)
+	if erro != nil {
+		this.JsonResult(erro, nil)
+		return
+	}
+	this.JsonResult(goError.SuccRsp, rsp)
+}

@@ -8,6 +8,7 @@ import (
 	"comm/redisKeys"
 	"comm/tableName"
 	"comm/token"
+	"fmt"
 	jsoniter "github.com/json-iterator/go"
 	"gopkg.in/mgo.v2/bson"
 	"selfComm/db/admin"
@@ -194,6 +195,7 @@ func (this *AdminServer) Login(req *info.AdminLoginReq, rsp *info.AdminLoginRsp)
 	userInfo := &admin.AdminUser{}
 	if req.Account == "admin" {
 		userInfo = admin.GetOneAdminUser(bson.M{"device": req.Account})
+		fmt.Println(jsoniter.MarshalToString(userInfo))
 		if userInfo.Pwd != comm.MD5ToLower(req.Pwd) {
 			return goError.UserPwdErr
 		}
