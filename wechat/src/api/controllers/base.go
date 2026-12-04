@@ -47,8 +47,7 @@ func tryLock(uid string, cmd string) bool {
 
 // 不检查频率限制
 var exceptionList = map[string]bool{
-	"DllApiController-Api":     true,
-	"DeviceScanController-Api": true,
+	"DllApiController-Api": true,
 }
 
 // 不检查登录限制

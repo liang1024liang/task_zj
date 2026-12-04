@@ -7,12 +7,12 @@ import (
 	"github.com/astaxie/beego"
 	"github.com/astaxie/beego/context"
 	"webface/controllers"
-	"webface/controllers/account"
 	"webface/controllers/admin"
 	"webface/controllers/autoCreateGroup"
 	"webface/controllers/bigGroup"
 	"webface/controllers/customer"
 	"webface/controllers/dataPack"
+	"webface/controllers/device"
 	"webface/controllers/ip"
 	"webface/controllers/keep"
 	"webface/controllers/marketGroup"
@@ -45,7 +45,7 @@ func InitRouter() {
 	beego.AutoRouter(&material.MaterialController{})
 	beego.AutoRouter(&ip.IpController{})
 	beego.AutoRouter(&dataPack.DataPackController{})
-	beego.AutoRouter(&account.AccountController{})
+	beego.AutoRouter(&device.AccountController{})
 	beego.AutoRouter(&customer.CustomerController{})
 	beego.AutoRouter(&sendmsg.SendMsgController{})
 	beego.AutoRouter(&work.WorkController{})
