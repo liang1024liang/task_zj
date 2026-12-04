@@ -5,7 +5,6 @@ import (
 	"comm/event"
 	"fmt"
 	"natsRpc"
-	"proxy/ent/api"
 	"proxy/ent/task"
 )
 
@@ -15,18 +14,6 @@ func InitTaskEvent(os string, ver int) error {
 
 	//发送消息
 	err = DllHanderNrpc(os, ver, event.TaskTypeSendMsgEvent, task.TaskTypeSendMsgEventHandler)
-	if err != nil {
-		return err
-	}
-
-	return err
-}
-
-// api接口
-func InitApiHandler(os string, ver int) error {
-	err := error(nil)
-	//消息发送
-	err = DllHanderNrpc(os, ver, "MessageSend", api.MessageSendHandler)
 	if err != nil {
 		return err
 	}

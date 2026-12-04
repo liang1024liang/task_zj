@@ -28,10 +28,6 @@ func InitEvent(os string, ver int) error {
 		return err
 	}
 
-	if err = ent.InitApiHandler(os, ver); err != nil {
-		return err
-	}
-
 	return err
 }
 

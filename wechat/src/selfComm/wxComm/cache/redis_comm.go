@@ -231,10 +231,10 @@ func DelDoTask(key2 string) {
 
 // ======================================================================================================================
 // 获取任务状态
-func SetSchedule(key2 string, data string) {
-	redisDeal.RedisSendHSet(redisKeys.GetScheduleKey(), key2, data, 60*5)
+func SetSchedule(uid, key2 string, data string) {
+	redisDeal.RedisSendHSet(redisKeys.GetScheduleKey(uid), key2, data, 60*5)
 }
 
-func GetSchedule(key2 string) string {
-	return redisDeal.RedisDoHGetSrt(redisKeys.GetScheduleKey(), key2)
+func GetSchedule(uid, key2 string) string {
+	return redisDeal.RedisDoHGetSrt(redisKeys.GetScheduleKey(uid), key2)
 }

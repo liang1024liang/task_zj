@@ -126,7 +126,7 @@ func (this *DataPackServer) UpLoadFile(fileContent string, req *info.UpLoadFileR
 			up["invalid_num"] = invalidNum
 			up["repeat_num"] = repeatNum
 			dataPack.UpDataPack(wh, up, uid)
-			cache.SetSchedule(tmpId, utils.IntToStr(intoNum)+"_"+utils.IntToStr(int64(len(phoneList))-intoNum))
+			cache.SetSchedule(uid, tmpId, utils.IntToStr(intoNum)+"_"+utils.IntToStr(int64(len(phoneList))-intoNum))
 		}(phoneArr, tmp.Id.Hex(), uid, req.IntoType)
 		rsp.Id = tmp.Id.Hex()
 	}
@@ -165,7 +165,7 @@ func (this *DataPackServer) UpLoadFile(fileContent string, req *info.UpLoadFileR
 			up["repeat_num"] = repeatNum + tmp.RepeatNum
 			dataPack.UpDataPack(wh, up, uid)
 			inNum := intoNum - tmp.IntoNum
-			cache.SetSchedule(tmpId, utils.IntToStr(inNum)+"_"+utils.IntToStr(int64(len(phoneList))-inNum))
+			cache.SetSchedule(uid, tmpId, utils.IntToStr(inNum)+"_"+utils.IntToStr(int64(len(phoneList))-inNum))
 		}(phoneArr, tmp.Id.Hex(), uid)
 		rsp.Id = req.Id
 	}
@@ -310,7 +310,7 @@ func (this *DataPackServer) GetSchedule(req *info.GetScheduleReq, rsp *info.GetS
 	}
 	packInfo := dataPack.GetByIdDataPack(req.Id, uid)
 	if packInfo.UpStatus == 2 {
-		srt := cache.GetSchedule(req.Id)
+		srt := cache.GetSchedule(uid, req.Id)
 		split := strings.Split(srt, "_")
 		rsp.UpStatus = 2
 		if len(split) > 0 {
