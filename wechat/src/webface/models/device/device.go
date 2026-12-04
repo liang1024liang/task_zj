@@ -22,7 +22,7 @@ func (this *DeviceServer) getUid() string {
 	return this.Sess.Uid
 }
 
-// 账号分组-列表
+// 设备分组-列表
 func (this *DeviceServer) GetDeviceGroupList(req *info.GetDeviceGroupListReq, rsp *info.GetDeviceGroupListRsp) *goError.ErrRsp {
 	uid := this.Sess.Uid
 	req.Limit = 500
@@ -57,7 +57,7 @@ func (this *DeviceServer) GetDeviceGroupList(req *info.GetDeviceGroupListReq, rs
 	return nil
 }
 
-// 账号分组-操作
+// 设备分组-操作
 func (this *DeviceServer) DoDeviceGroup(req *info.DoDeviceGroupReq, rsp *info.NullRsp) *goError.ErrRsp {
 	uid := this.Sess.Uid
 	if req.Ptype == 1 {
@@ -114,6 +114,10 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 	}
 	if req.ModuleState != "" {
 		where["moduleState"] = req.ModuleState
+	}
+
+	if req.SupportedActions != "" {
+		where["supportedActions"] = bson.M{"$regex": req.SupportedActions, "$options": "$i"}
 	}
 
 	sort := ""
@@ -190,5 +194,19 @@ func (this *DeviceServer) SortGroup(req *info.SortGroupReq, rsp *info.NullRsp) *
 	for i, v := range req.List {
 		device.UpDeviceGroup(bson.M{"_id": bson.ObjectIdHex(v)}, bson.M{"sort": i}, uid)
 	}
+	return nil
+}
+
+// 查看设备数量
+func (this *DeviceServer) GetDevicesInfo(req *info.NullReq, rsp *info.GetDevicesInfoRsp) *goError.ErrRsp {
+	uid := this.Sess.Uid
+	deviceCount := device.GetCountDeviceInfo(bson.M{}, uid)
+	rsp.DeviceNum = deviceCount
+	onlineCount := device.GetCountDeviceInfo(bson.M{"onlineState": "online"}, uid)
+	rsp.OnlineNum = onlineCount
+	LeastCount := device.GetCountDeviceInfo(bson.M{"supportedActions": bson.M{"$regex": "send_message", "$options": "$i"}}, uid)
+	rsp.LeastNum = LeastCount
+	offlineCount := device.GetCountDeviceInfo(bson.M{"onlineState": "offline"}, uid)
+	rsp.OfflineNum = offlineCount
 	return nil
 }
