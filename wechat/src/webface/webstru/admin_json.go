@@ -7,7 +7,7 @@ type NullRsp struct {
 }
 
 type GetAdminUserListReq struct {
-	Account     string `json:"device"`
+	Account     string `json:"account"`
 	AccountType int    `json:"account_type"`
 	Status      int64  `json:"status"` //状态 1-启用 2-禁用
 	Page        int64  `json:"page"`
@@ -20,7 +20,7 @@ type GetAdminUserListRsp struct {
 }
 type GetAdminUserListInfo struct {
 	Uid         string `json:"uid"`
-	Account     string `json:"device"`       //账号
+	Account     string `json:"account"`      //账号
 	AccountType int64  `json:"account_type"` //账号类型 1-管理员 2-主管 3-席位
 	ValidTime   int64  `json:"valid_time"`   //有效时间
 	PortNum     int64  `json:"port_num"`     //端口数量
@@ -35,7 +35,7 @@ type GetAdminUserListInfo struct {
 type DoAdminUserReq struct {
 	Ptype       int64    `json:"ptype"`        // 1-新增 2-编辑 3-删除
 	Uid         string   `json:"uid"`          //uid
-	Account     string   `json:"device"`       //账号
+	Account     string   `json:"account"`      //账号
 	Pwd         string   `json:"pwd"`          //密码
 	PwdStr      string   `json:"pwd_str"`      //明文密码
 	TwoPwd      string   `json:"two_pwd"`      //二级密码
@@ -49,7 +49,7 @@ type DoAdminUserReq struct {
 
 // 登录
 type AdminLoginReq struct {
-	Account     string `json:"device"`
+	Account     string `json:"account"`
 	Pwd         string `json:"pwd"`
 	AccountType int64  `json:"account_type"` //2-主管 3-席位
 }
@@ -60,7 +60,7 @@ type AdminLoginRsp struct {
 }
 type UserInfo struct {
 	Uid         string `json:"uid"`
-	Account     string `json:"device"`       //账号
+	Account     string `json:"account"`      //账号
 	AccountType int64  `json:"account_type"` //账号类型 1-管理员 2-主管 3-席位
 	ValidTime   int64  `json:"valid_time"`   //有效时间
 }
@@ -142,7 +142,7 @@ type GetUserInfoReq struct {
 }
 
 type GetUserInfoRsp struct {
-	Account   string `json:"device"`     //用户名
+	Account   string `json:"account"`    //用户名
 	ValidTime int64  `json:"valid_time"` //到期时间
 	LastTime  string `json:"last_time"`  //剩余时间
 	PortNum   int64  `json:"port_num"`   //WS端口

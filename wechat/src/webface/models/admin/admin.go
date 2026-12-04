@@ -36,7 +36,7 @@ func (this *AdminServer) GetAdminUserList(req *info.GetAdminUserListReq, rsp *in
 	where := bson.M{}
 	where["creator"] = this.Sess.Uid
 	if req.Account != "" {
-		where["device"] = req.Account
+		where["account"] = req.Account
 	}
 	if req.Status > 0 {
 		where["status"] = req.Status
@@ -59,7 +59,7 @@ func (this *AdminServer) GetAdminUserList(req *info.GetAdminUserListReq, rsp *in
 		if p, ok := data["_id"]; ok {
 			tmp.Uid = utils.GetString(p)
 		}
-		if p, ok := data["device"]; ok {
+		if p, ok := data["account"]; ok {
 			tmp.Account = utils.GetString(p)
 		}
 		if p, ok := data["account_type"]; ok {
@@ -99,7 +99,7 @@ func (this *AdminServer) DoAdminUser(req *info.DoAdminUserReq, rsp *info.NullRsp
 		//新增
 		tmp := &admin.AdminUser{}
 		tmp.Id = bson.NewObjectId()
-		count := admin.GetCountAdminUser(bson.M{"device": req.Account})
+		count := admin.GetCountAdminUser(bson.M{"account": req.Account})
 		if count > 0 {
 			return goError.UserExitErr
 		}
@@ -194,14 +194,14 @@ func initAccount(uid string) {
 func (this *AdminServer) Login(req *info.AdminLoginReq, rsp *info.AdminLoginRsp) *goError.ErrRsp {
 	userInfo := &admin.AdminUser{}
 	if req.Account == "admin" {
-		userInfo = admin.GetOneAdminUser(bson.M{"device": req.Account})
+		userInfo = admin.GetOneAdminUser(bson.M{"account": req.Account})
 		fmt.Println(jsoniter.MarshalToString(userInfo))
 		if userInfo.Pwd != comm.MD5ToLower(req.Pwd) {
 			return goError.UserPwdErr
 		}
 	} else {
 		if req.AccountType == 2 {
-			userInfo = admin.GetOneAdminUser(bson.M{"device": req.Account, "account_type": req.AccountType})
+			userInfo = admin.GetOneAdminUser(bson.M{"account": req.Account, "account_type": req.AccountType})
 			if userInfo.Pwd != comm.MD5ToLower(req.Pwd) {
 				return goError.UserPwdErr
 			}
@@ -210,7 +210,7 @@ func (this *AdminServer) Login(req *info.AdminLoginReq, rsp *info.AdminLoginRsp)
 			}
 		}
 		if req.AccountType == 3 {
-			userInfo = admin.GetOneAdminUser(bson.M{"device": req.Account, "account_type": req.AccountType})
+			userInfo = admin.GetOneAdminUser(bson.M{"account": req.Account, "account_type": req.AccountType})
 			if userInfo.Pwd != comm.MD5ToLower(req.Pwd) {
 				return goError.UserPwdErr
 			}
@@ -242,7 +242,7 @@ func (this *AdminServer) Login(req *info.AdminLoginReq, rsp *info.AdminLoginRsp)
 		Account:     userInfo.Account,
 	}
 	rsp.UserInfo = user
-	admin.UpAdminUser(bson.M{"device": req.Account}, bson.M{"online": int64(2)})
+	admin.UpAdminUser(bson.M{"account": req.Account}, bson.M{"online": int64(2)})
 	return nil
 }
 

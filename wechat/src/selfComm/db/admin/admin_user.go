@@ -41,7 +41,7 @@ func init() {
 // 用户
 type AdminUser struct {
 	Id          bson.ObjectId `json:"-" bson:"_id"`                     //主键ID
-	Account     string        `json:"device" bson:"device"`             //账号
+	Account     string        `json:"device" bson:"account"`            //账号
 	AccountType int64         `json:"account_type" bson:"account_type"` //账号类型 1-管理员 2-主管 3-席位
 	Pwd         string        `json:"pwd" bson:"pwd"`                   //密码
 	ValidTime   int64         `json:"valid_time" bson:"valid_time"`     //有效时间
