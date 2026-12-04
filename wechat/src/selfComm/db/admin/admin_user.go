@@ -8,6 +8,7 @@ import (
 	"comm/tableName"
 	jsoniter "github.com/json-iterator/go"
 	"gopkg.in/mgo.v2/bson"
+	"selfComm/db/device"
 	"time"
 )
 
@@ -19,11 +20,21 @@ func init() {
 		if info.Account != "admin" {
 			tmp := &AdminUser{}
 			tmp.Id = bson.NewObjectId()
+			info.Id = tmp.Id
 			tmp.Account = "admin"
 			tmp.AccountType = 1
 			tmp.Pwd = comm.Md5("admin")
 			AddAdminUser(tmp)
 		}
+		group := device.GetOneDeviceGroup(bson.M{"name": "未分组"}, info.Id.Hex())
+		if group.Name != "未分组" {
+			deviceTmp := &device.DeviceGroup{}
+			deviceTmp.Id = bson.NewObjectId()
+			deviceTmp.Name = "未分组"
+			deviceTmp.Sort = 1
+			device.AddDeviceGroup(deviceTmp, info.Id.Hex())
+		}
+
 	}()
 }
 

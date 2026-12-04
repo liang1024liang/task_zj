@@ -185,6 +185,7 @@ func initAccount(uid string) {
 	deviceTmp := &device.DeviceGroup{}
 	deviceTmp.Id = bson.NewObjectId()
 	deviceTmp.Name = "未分组"
+	deviceTmp.Sort = 1
 	device.AddDeviceGroup(deviceTmp, uid)
 }
 

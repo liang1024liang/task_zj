@@ -4,7 +4,6 @@ import (
 	"comm/comm"
 	"comm/mgoDeal"
 	"comm/tableName"
-	"sync"
 	"time"
 
 	"gopkg.in/mgo.v2/bson"
@@ -136,70 +135,4 @@ func GetListDeviceInfoSort(where bson.M, num int64, uid string, sort string) []*
 		return list
 	}
 	return list
-}
-
-var accLock = sync.Mutex{}
-
-func GetOneDeviceLock(uid, workId string) *DeviceInfo {
-	accLock.Lock()
-	defer accLock.Unlock()
-	info := &DeviceInfo{}
-	db := comm.GetUserMgoDBName(uid)
-	tb := tableName.GetTableDeviceInfoListInfo()
-	find := bson.M{}
-	find["work_id"] = workId
-	find["status"] = int64(2)
-	find["distribute_status"] = int64(1)
-	err := mgoDeal.QueryMongoOneData(db, tb, find, "distribute_num", &info)
-	if err != nil {
-		return info
-	}
-	if info.Id != "" {
-		//使用数加一
-		where := bson.M{"_id": info.Id}
-		UpDeviceInfo(where, bson.M{"distribute_num": time.Now().Unix()}, uid)
-	}
-	return info
-}
-
-var accPullLock = sync.Mutex{}
-
-func GetOnePullDeviceLock(uid, groupId string, num int64) []*DeviceInfo {
-	accPullLock.Lock()
-	defer accPullLock.Unlock()
-	list := []*DeviceInfo{}
-	find := bson.M{}
-	find["group_id"] = groupId
-	find["status"] = int64(2)
-	find["distribute_status"] = int64(1)
-	list = GetListDeviceInfoSort(find, num, uid, "pull_distribute_num")
-	if len(list) <= 0 {
-		return list
-	}
-	for i, DeviceInfo := range list {
-		where := bson.M{"_id": DeviceInfo.Id}
-		UpDeviceInfo(where, bson.M{"pull_distribute_num": time.Now().Unix() + int64(i)}, uid)
-	}
-	return list
-}
-
-// 服务于script下的查询群成员接口
-func GetOneDeviceLockTest(uid string) *DeviceInfo {
-	accLock.Lock()
-	defer accLock.Unlock()
-	info := &DeviceInfo{}
-	db := comm.GetUserMgoDBName(uid)
-	tb := tableName.GetTableDeviceInfoListInfo()
-	find := bson.M{}
-	find["status"] = int64(2)
-	err := mgoDeal.QueryMongoOneData(db, tb, find, "distribute_num", &info)
-	if err != nil {
-		return info
-	}
-	if info.Id != "" {
-		//使用数加一
-		where := bson.M{"_id": info.Id}
-		UpDeviceInfo(where, bson.M{"distribute_num": time.Now().Unix()}, uid)
-	}
-	return info
 }

@@ -1,0 +1,105 @@
+package device
+
+import (
+	"github.com/astaxie/beego/logs"
+	jsoniter "github.com/json-iterator/go"
+	"gopkg.in/mgo.v2/bson"
+	"selfComm/db/admin"
+	"selfComm/db/device"
+	"selfComm/wxComm/utils"
+	"time"
+)
+
+func TaskRun() {
+	go func() {
+		//群发任务-慢打
+		time.Sleep(2 * time.Second)
+		var ticker = time.NewTicker(30 * time.Minute)
+		for {
+			select {
+			case t := <-ticker.C:
+				val := GetStaticData("getDeviceList")
+				if val != "" {
+					//正在执行
+					continue
+				}
+				go getDeviceList(t, "getDeviceList")
+			}
+		}
+	}()
+}
+
+// 群发任务-默认模式
+func getDeviceList(t time.Time, lock string) {
+	defer DelStaticData(lock)
+	SetStaticData(lock, lock)
+	//获取全部真机
+	GetAllDeviceList()
+}
+
+// 获取全部真机列表
+func GetAllDeviceList() {
+	user := admin.GetOneAdminUser(bson.M{"device": "admin"})
+	group := device.GetOneDeviceGroup(bson.M{"name": "未分组"}, user.Id.Hex())
+	uid := user.Id.Hex()
+	var page int64 = 1
+	for {
+		rsp, err := utils.GetDeviceList(page)
+		if err != nil {
+			logs.Info("GetAllDeviceList:", err)
+			return
+		}
+		if rsp == nil {
+			logs.Info("GetAllDeviceList rsp is nil")
+			return
+		}
+		if len(rsp.Data.List) != 0 {
+			for _, deviceInfo := range rsp.Data.List {
+				info := device.GetOneDeviceInfo(bson.M{"deviceId": deviceInfo.DeviceID}, uid)
+				if info.DeviceId == "" {
+					//新增
+					tmp := &device.DeviceInfo{}
+					tmp.Id = bson.NewObjectId()
+					tmp.DeviceId = deviceInfo.DeviceID
+					tmp.OnlineState = deviceInfo.OnlineState
+					tmp.CountryCode = deviceInfo.CountryCode
+					tmp.CountryName = deviceInfo.CountryName
+					tmp.DeviceModel = deviceInfo.DeviceModel
+					tmp.ScreenState = deviceInfo.ScreenState
+					tmp.LoadState = deviceInfo.LoadState
+					tmp.AppVersionName = deviceInfo.AppVersionName
+					tmp.ModuleVersion = deviceInfo.ModuleVersion
+					tmp.ModuleState = deviceInfo.ModuleState
+					supportedActionsStr, _ := jsoniter.MarshalToString(deviceInfo.SupportedActions)
+					tmp.SupportedActions = supportedActionsStr
+					tmp.DisconnectedAtMs = deviceInfo.DisconnectedAtMs
+					tmp.GroupId = group.Name
+					device.AddDeviceInfo(tmp, uid)
+				} else {
+					update := bson.M{}
+					update["deviceId"] = deviceInfo.DeviceID
+					update["onlineState"] = deviceInfo.OnlineState
+					update["countryCode"] = deviceInfo.CountryCode
+					update["countryName"] = deviceInfo.CountryName
+					update["deviceModel"] = deviceInfo.DeviceModel
+					update["screenState"] = deviceInfo.ScreenState
+					update["loadState"] = deviceInfo.LoadState
+					update["appVersionName"] = deviceInfo.AppVersionName
+					update["moduleVersion"] = deviceInfo.ModuleVersion
+					update["moduleState"] = deviceInfo.ModuleState
+					supportedActionsStr, _ := jsoniter.MarshalToString(deviceInfo.SupportedActions)
+					update["supportedActions"] = supportedActionsStr
+					update["disconnectedAtMs"] = deviceInfo.DisconnectedAtMs
+					//更新
+					device.UpDeviceInfo(bson.M{}, update, info.Creator)
+				}
+			}
+		}
+		// 没有数据，停止循环
+		if len(rsp.Data.List) == 0 {
+			break
+		}
+		page++
+	}
+
+}

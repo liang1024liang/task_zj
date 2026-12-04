@@ -1,0 +1,29 @@
+package utils
+
+type GetDeviceListRsp struct {
+	Code    int            `json:"code"`
+	Message string         `json:"message"`
+	Data    DeviceListData `json:"data"`
+	TraceID string         `json:"traceId"`
+}
+
+type DeviceListData struct {
+	Total int      `json:"total"`
+	Page  int      `json:"page"`
+	List  []Device `json:"list"`
+}
+
+type Device struct {
+	DeviceID         string   `json:"deviceId"`
+	OnlineState      string   `json:"onlineState"`
+	ModuleState      string   `json:"moduleState"`
+	CountryCode      string   `json:"countryCode"`
+	CountryName      string   `json:"countryName"`
+	DeviceModel      string   `json:"deviceModel"`
+	ScreenState      string   `json:"screenState"`
+	LoadState        string   `json:"loadState"`
+	ModuleVersion    string   `json:"moduleVersion"`
+	AppVersionName   string   `json:"appVersionName"`
+	SupportedActions []string `json:"supportedActions"`
+	DisconnectedAtMs int64    `json:"disconnectedAtMs"`
+}
