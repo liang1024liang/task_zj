@@ -2,6 +2,7 @@ package main
 
 import (
 	"check/models/clear"
+	"check/models/device"
 	"check/models/sendmsg"
 	"comm/mgoDeal"
 	"comm/redisDeal"
@@ -85,6 +86,7 @@ func main() {
 	}
 	go sendmsg.TaskRun()
 	go clear.TaskRun()
+	go device.TaskRun()
 	//启动服务器`
 	l.Println("start check")
 	beego.Run()
