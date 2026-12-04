@@ -4,12 +4,18 @@ package event
 const (
 	//发送消息
 	TaskTypeSendMsgEvent     = "TaskTypeSendMsgEvent"
+	TaskTypeSendMsgEventBack = "TaskTypeSendMsgEventBack"
 	//处理消息发送结果
 	AccountMessageResultEvent = "AccountMessageResultEvent"
 	//处理消息回调
 	AccountMessageCallBackEvent = "AccountMessageCallBackEvent"
 )
-
+type TaskEventTaskIdInfo struct {
+	Phone    string
+	TaskType int64
+	TaskId   string
+	TaskTime int64
+}
 // 发送消息
 type TaskTypeSendMsgEventReq struct {
 	Uid           string
