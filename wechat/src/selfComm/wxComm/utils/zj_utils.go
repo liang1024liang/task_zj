@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"fmt"
 	jsoniter "github.com/json-iterator/go"
 	"selfComm/wxComm/wxHttp"
 	"utils"
@@ -22,6 +23,7 @@ func GetDeviceList(page int64) (*GetDeviceListRsp, error) {
 		Timeout: 60,
 	})
 	ret := &GetDeviceListRsp{}
+	fmt.Println(string(rsp.Body))
 	if rsp.Err == nil {
 		jsoniter.UnmarshalFromString(string(rsp.Body), &ret)
 	} else {
