@@ -52,20 +52,12 @@ func tryLock(uid string, cmd string) bool {
 
 // 不检查频率限制
 var exceptionList = map[string]bool{
-	"AdminMemberController-Login":       true,
-	"WorkShuntController-Shunt":         true,
-	"WorkController-CheckPassword":      true,
-	"WorkController-GetWorkAccountList": true,
-	"WorkController-GetWorkTask":        true,
+	"AdminMemberController-Login": true,
 }
 
 // 不检查登录限制
 var noLoginMap = map[string]bool{
-	"Login":              true,
-	"Shunt":              true,
-	"CheckPassword":      true,
-	"GetWorkAccountList": true,
-	"GetWorkTask":        true,
+	"Login": true,
 }
 
 // 每天清理一下

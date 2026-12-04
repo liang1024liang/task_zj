@@ -8,20 +8,10 @@ import (
 	"github.com/astaxie/beego/context"
 	"webface/controllers"
 	"webface/controllers/admin"
-	"webface/controllers/autoCreateGroup"
-	"webface/controllers/bigGroup"
-	"webface/controllers/customer"
 	"webface/controllers/dataPack"
 	"webface/controllers/device"
-	"webface/controllers/ip"
-	"webface/controllers/keep"
-	"webface/controllers/marketGroup"
 	"webface/controllers/material"
-	"webface/controllers/mySpeech"
-	"webface/controllers/pullGroup"
 	"webface/controllers/sendmsg"
-	"webface/controllers/speech"
-	"webface/controllers/work"
 )
 
 func init() {
@@ -43,20 +33,9 @@ func init() {
 func InitRouter() {
 	beego.AutoRouter(&admin.AdminMemberController{})
 	beego.AutoRouter(&material.MaterialController{})
-	beego.AutoRouter(&ip.IpController{})
 	beego.AutoRouter(&dataPack.DataPackController{})
-	beego.AutoRouter(&device.AccountController{})
-	beego.AutoRouter(&customer.CustomerController{})
+	beego.AutoRouter(&device.DeviceController{})
 	beego.AutoRouter(&sendmsg.SendMsgController{})
-	beego.AutoRouter(&work.WorkController{})
-	beego.AutoRouter(&work.WorkShuntController{})
-	beego.AutoRouter(&speech.SpeechController{})
-	beego.AutoRouter(&mySpeech.MySpeechController{})
-	beego.AutoRouter(&pullGroup.PullGroupController{})
-	beego.AutoRouter(&autoCreateGroup.AutoCreateGroupController{})
-	beego.AutoRouter(&keep.KeepController{})
-	beego.AutoRouter(&bigGroup.BigGroupController{})
-	beego.AutoRouter(&marketGroup.MarketGroupController{})
 	beego.InsertFilter("/ae/*", beego.BeforeStatic, func(ctx *context.Context) {
 		ctx.Output.Header("Cache-control", "max-age=5")
 		ctx.Output.Header("Content-Type", "application/download")

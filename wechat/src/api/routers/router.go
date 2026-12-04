@@ -6,7 +6,6 @@ package routers
 import (
 	"api/controllers"
 	"api/controllers/api"
-	"api/controllers/deviceScan"
 	"github.com/astaxie/beego"
 	"github.com/astaxie/beego/context"
 )
@@ -28,7 +27,6 @@ func init() {
 }
 func InitRouter() {
 	beego.AutoRouter(&api.DllApiController{})
-	beego.AutoRouter(&deviceScan.DeviceScanController{})
 
 	beego.InsertFilter("/ae/*", beego.BeforeStatic, func(ctx *context.Context) {
 		ctx.Output.Header("Cache-control", "max-age=5")
