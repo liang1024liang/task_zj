@@ -39,7 +39,6 @@ func getDeviceList(t time.Time, lock string) {
 // 获取全部真机列表
 func GetAllDeviceList() {
 	user := admin.GetOneAdminUser(bson.M{"account": "admin"})
-	device.DelDeviceInfo(bson.M{}, user.Id.Hex())
 	group := device.GetOneDeviceGroup(bson.M{"name": "未分组"}, user.Id.Hex())
 	uid := user.Id.Hex()
 	var page int64 = 1
