@@ -90,7 +90,7 @@ func GetAllDeviceList() {
 					update["supportedActions"] = supportedActionsStr
 					update["disconnectedAtMs"] = deviceInfo.DisconnectedAtMs
 					//更新
-					device.UpDeviceInfo(bson.M{}, update, info.Creator)
+					device.UpDeviceInfo(bson.M{"_id": info.Id}, update, info.Creator)
 				}
 			}
 		}
