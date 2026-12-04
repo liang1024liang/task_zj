@@ -40,7 +40,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 	w := bson.M{}
 	w["group_id"] = req.GroupId
 	w["status"] = int64(2)
-	accList := device.GetListAccountInfo(w, -1, uid)
+	accList := device.GetListDeviceInfo(w, -1, uid)
 	if len(accList) <= 0 {
 		return goError.NoAccountErr
 	}
@@ -95,7 +95,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 		tmp2 := &sendmsg.SendMsgInfo{}
 		tmp2.Id = bson.NewObjectId()
 		tmp2.TaskId = tmp1.Id.Hex()
-		tmp2.Account = accountInfo.Account
+		tmp2.Account = accountInfo.DeviceId
 		tmp2.AccountStatus = 2
 		tmp2.Status = 2
 		tmp2.SendNum = req.SendNum
@@ -173,7 +173,7 @@ func (this *SendMsgServer) GetSendMsgTaskList(req *info.GetSendMsgTaskListReq, r
 		}
 		if p, ok := data["group_id"]; ok {
 			if utils.GetString(p) != "" {
-				group := device.GetByIdAccountGroup(utils.GetString(p), uid)
+				group := device.GetByIdDeviceGroup(utils.GetString(p), uid)
 				tmp.GroupName = group.Name
 			}
 		}
@@ -297,12 +297,12 @@ func (this *SendMsgServer) GetSendMsgInfoList(req *info.GetSendMsgInfoListReq, r
 // 获取群发分组
 func (this *SendMsgServer) GetSendMsgGroup(req *info.NullReq, rsp *info.GetSendMsgGroupRsp) *goError.ErrRsp {
 	uid := this.Sess.Uid
-	groupList := device.GetListAccountGroup(bson.M{}, -1, uid)
+	groupList := device.GetListDeviceGroup(bson.M{}, -1, uid)
 	total := int64(0)
 	for _, group := range groupList {
 		tmp := &info.GetSendMsgGroupListInfo{}
-		count := device.GetCountAccountInfo(bson.M{"group_id": group.Id.Hex()}, uid)
-		tmp.OnlineNum = device.GetCountAccountInfo(bson.M{"group_id": group.Id.Hex(), "status": int64(2)}, uid)
+		count := device.GetCountDeviceInfo(bson.M{"group_id": group.Id.Hex()}, uid)
+		tmp.OnlineNum = device.GetCountDeviceInfo(bson.M{"group_id": group.Id.Hex(), "status": int64(2)}, uid)
 		if tmp.OnlineNum <= 0 {
 			continue
 		}
