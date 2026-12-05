@@ -184,7 +184,7 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 // 移动至其他分组
 func (this *DeviceServer) DoUpGroup(req *info.DoUpGroupReq, rsp *info.NullRsp) *goError.ErrRsp {
 	uid := this.Sess.Uid
-	device.UpDeviceInfo(bson.M{"device": bson.M{"$in": req.Devices}}, bson.M{"group_id": req.GroupId}, uid)
+	device.UpDeviceInfo(bson.M{"deviceId": bson.M{"$in": req.Devices}}, bson.M{"group_id": req.GroupId}, uid)
 	return nil
 }
 

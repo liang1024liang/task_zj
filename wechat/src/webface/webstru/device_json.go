@@ -57,7 +57,7 @@ type GetDeviceInfoListInfo struct {
 }
 
 type DoUpGroupReq struct {
-	Devices []string `json:"Devices"` //账号列表
+	Devices []string `json:"devices"` //账号列表
 	GroupId string   `json:"group_id"`
 }
 
