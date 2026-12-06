@@ -26,9 +26,10 @@ func (this *DeviceServer) getUid() string {
 func (this *DeviceServer) GetDeviceGroupList(req *info.GetDeviceGroupListReq, rsp *info.GetDeviceGroupListRsp) *goError.ErrRsp {
 	uid := this.Sess.Uid
 	req.Limit = 500
-	db := comm.GetUserMgoDBName(uid)
+	db := comm.GetMgoDBName()
 	tb := tableName.GetTableDeviceGroupListInfo()
 	where := bson.M{}
+	where["creator"] = uid
 	if req.Name != "" {
 		where["name"] = req.Name
 	}
@@ -46,7 +47,7 @@ func (this *DeviceServer) GetDeviceGroupList(req *info.GetDeviceGroupListReq, rs
 		tmp := &info.GetDeviceGroupListInfo{}
 		if p, ok := data["_id"]; ok {
 			tmp.Id = utils.GetString(p)
-			count := device.GetCountDeviceInfo(bson.M{"group_id": tmp.Id}, uid)
+			count := device.GetCountDeviceInfo(bson.M{"group_id": tmp.Id})
 			tmp.Count = count
 		}
 		if p, ok := data["name"]; ok {
@@ -74,18 +75,18 @@ func (this *DeviceServer) DoDeviceGroup(req *info.DoDeviceGroupReq, rsp *info.Nu
 		where["_id"] = bson.ObjectIdHex(req.Id)
 		update := bson.M{}
 		update["name"] = req.Name
-		device.UpDeviceGroup(where, update, uid)
+		device.UpDeviceGroup(where, update)
 	}
 	if req.Ptype == 3 {
 		//删除
 		for _, delId := range req.DelId {
-			count := device.GetCountDeviceInfo(bson.M{"group_id": delId}, uid)
+			count := device.GetCountDeviceInfo(bson.M{"group_id": delId})
 			if count > 0 {
 				return goError.DelDeviceGroupErr
 			}
 			where := bson.M{}
 			where["_id"] = bson.ObjectIdHex(delId)
-			device.DelDeviceGroup(where, uid)
+			device.DelDeviceGroup(where)
 		}
 	}
 	return nil
@@ -94,9 +95,10 @@ func (this *DeviceServer) DoDeviceGroup(req *info.DoDeviceGroupReq, rsp *info.Nu
 // 设备-列表
 func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp *info.GetDeviceInfoListRsp) *goError.ErrRsp {
 	uid := this.Sess.Uid
-	db := comm.GetUserMgoDBName(uid)
+	db := comm.GetMgoDBName()
 	tb := tableName.GetTableDeviceInfoListInfo()
 	where := bson.M{}
+	where["creator"] = uid
 	if req.GroupId != "" {
 		where["group_id"] = req.GroupId
 	}
@@ -183,16 +185,14 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 
 // 移动至其他分组
 func (this *DeviceServer) DoUpGroup(req *info.DoUpGroupReq, rsp *info.NullRsp) *goError.ErrRsp {
-	uid := this.Sess.Uid
-	device.UpDeviceInfo(bson.M{"deviceId": bson.M{"$in": req.Devices}}, bson.M{"group_id": req.GroupId}, uid)
+	device.UpDeviceInfo(bson.M{"deviceId": bson.M{"$in": req.Devices}}, bson.M{"group_id": req.GroupId})
 	return nil
 }
 
 // 分组排序
 func (this *DeviceServer) SortGroup(req *info.SortGroupReq, rsp *info.NullRsp) *goError.ErrRsp {
-	uid := this.Sess.Uid
 	for i, v := range req.List {
-		device.UpDeviceGroup(bson.M{"_id": bson.ObjectIdHex(v)}, bson.M{"sort": i}, uid)
+		device.UpDeviceGroup(bson.M{"_id": bson.ObjectIdHex(v)}, bson.M{"sort": i})
 	}
 	return nil
 }
@@ -200,13 +200,14 @@ func (this *DeviceServer) SortGroup(req *info.SortGroupReq, rsp *info.NullRsp) *
 // 查看设备数量
 func (this *DeviceServer) GetDevicesInfo(req *info.NullReq, rsp *info.GetDevicesInfoRsp) *goError.ErrRsp {
 	uid := this.Sess.Uid
-	deviceCount := device.GetCountDeviceInfo(bson.M{}, uid)
+
+	deviceCount := device.GetCountDeviceInfo(bson.M{"creator": uid})
 	rsp.DeviceNum = deviceCount
-	onlineCount := device.GetCountDeviceInfo(bson.M{"onlineState": "online"}, uid)
+	onlineCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "onlineState": "online"})
 	rsp.OnlineNum = onlineCount
-	LeastCount := device.GetCountDeviceInfo(bson.M{"supportedActions": bson.M{"$regex": "send_message", "$options": "$i"}}, uid)
+	LeastCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "supportedActions": bson.M{"$regex": "send_message", "$options": "$i"}})
 	rsp.LeastNum = LeastCount
-	offlineCount := device.GetCountDeviceInfo(bson.M{"onlineState": "offline"}, uid)
+	offlineCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "onlineState": "offline"})
 	rsp.OfflineNum = offlineCount
 	return nil
 }

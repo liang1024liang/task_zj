@@ -39,7 +39,7 @@ func getDeviceList(t time.Time, lock string) {
 // 获取全部真机列表
 func GetAllDeviceList() {
 	user := admin.GetOneAdminUser(bson.M{"account": "admin"})
-	group := device.GetOneDeviceGroup(bson.M{"name": "未分组"}, user.Id.Hex())
+	group := device.GetOneDeviceGroup(bson.M{"creator": user.Id.Hex(), "name": "未分组"})
 	uid := user.Id.Hex()
 	var page int64 = 1
 	for {
@@ -54,7 +54,7 @@ func GetAllDeviceList() {
 		}
 		if len(rsp.Data.List) != 0 {
 			for _, deviceInfo := range rsp.Data.List {
-				info := device.GetOneDeviceInfo(bson.M{"deviceId": deviceInfo.DeviceID}, uid)
+				info := device.GetOneDeviceInfo(bson.M{"deviceId": deviceInfo.DeviceID})
 				if info.DeviceId == "" {
 					//新增
 					tmp := &device.DeviceInfo{}
@@ -90,7 +90,7 @@ func GetAllDeviceList() {
 					update["supportedActions"] = supportedActionsStr
 					update["disconnectedAtMs"] = deviceInfo.DisconnectedAtMs
 					//更新
-					device.UpDeviceInfo(bson.M{"_id": info.Id}, update, info.Creator)
+					device.UpDeviceInfo(bson.M{"_id": info.Id}, update)
 				}
 			}
 		}

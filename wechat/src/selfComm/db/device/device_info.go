@@ -31,19 +31,8 @@ type DeviceInfo struct {
 	Ptime   int64  `json:"ptime" bson:"ptime"`     //更新时间
 }
 
-// 批量新增
-func AddBatchDeviceInfo(tmpList []interface{}, uid string) error {
-	db := comm.GetUserMgoDBName(uid)
-	tb := tableName.GetTableDeviceInfoListInfo()
-	err := mgoDeal.InsertMgoData(db, tb, tmpList...)
-	if err != nil {
-		return err
-	}
-	return nil
-}
-
 func AddDeviceInfo(tmp *DeviceInfo, uid string) error {
-	db := comm.GetUserMgoDBName(uid)
+	db := comm.GetMgoDBName()
 	tb := tableName.GetTableDeviceInfoListInfo()
 	now := time.Now().Unix()
 	tmp.Creator = uid
@@ -57,8 +46,8 @@ func AddDeviceInfo(tmp *DeviceInfo, uid string) error {
 }
 
 // 更新
-func UpDeviceInfo(where bson.M, up bson.M, uid string) error {
-	db := comm.GetUserMgoDBName(uid)
+func UpDeviceInfo(where bson.M, up bson.M) error {
+	db := comm.GetMgoDBName()
 	tb := tableName.GetTableDeviceInfoListInfo()
 	up["ptime"] = time.Now().Unix()
 	err := mgoDeal.Update(db, tb, up, where)
@@ -69,8 +58,8 @@ func UpDeviceInfo(where bson.M, up bson.M, uid string) error {
 }
 
 // 删除
-func DelDeviceInfo(where bson.M, uid string) error {
-	db := comm.GetUserMgoDBName(uid)
+func DelDeviceInfo(where bson.M) error {
+	db := comm.GetMgoDBName()
 	tb := tableName.GetTableDeviceInfoListInfo()
 	err := mgoDeal.MgoDelete(db, tb, where)
 	if err != nil {
@@ -80,9 +69,9 @@ func DelDeviceInfo(where bson.M, uid string) error {
 }
 
 // 获取列表
-func GetListDeviceInfo(where bson.M, num int64, uid string) []*DeviceInfo {
+func GetListDeviceInfo(where bson.M, num int64) []*DeviceInfo {
 	list := []*DeviceInfo{}
-	db := comm.GetUserMgoDBName(uid)
+	db := comm.GetMgoDBName()
 	tb := tableName.GetTableDeviceInfoListInfo()
 	err := mgoDeal.QueryMongoAllData(db, tb, where, "-itime", -1, num, &list)
 	if err != nil {
@@ -92,47 +81,35 @@ func GetListDeviceInfo(where bson.M, num int64, uid string) []*DeviceInfo {
 }
 
 // 获取数量
-func GetCountDeviceInfo(where bson.M, uid string) int64 {
-	db := comm.GetUserMgoDBName(uid)
+func GetCountDeviceInfo(where bson.M) int64 {
+	db := comm.GetMgoDBName()
 	tb := tableName.GetTableDeviceInfoListInfo()
 	count, _ := mgoDeal.QueryMongoCount(db, tb, where)
 	return count
 }
 
 // 获取一个
-func GetOneDeviceInfo(where bson.M, uid string) *DeviceInfo {
+func GetOneDeviceInfo(where bson.M) *DeviceInfo {
 	tmp := &DeviceInfo{}
-	db := comm.GetUserMgoDBName(uid)
+	db := comm.GetMgoDBName()
 	tb := tableName.GetTableDeviceInfoListInfo()
 	mgoDeal.QueryMongoOneData(db, tb, where, "", &tmp)
 	return tmp
 }
 
 // 根据id获取
-func GetByIdDeviceInfo(id string, uid string) *DeviceInfo {
+func GetByIdDeviceInfo(id string) *DeviceInfo {
 	tmp := &DeviceInfo{}
-	db := comm.GetUserMgoDBName(uid)
+	db := comm.GetMgoDBName()
 	tb := tableName.GetTableDeviceInfoListInfo()
 	mgoDeal.QueryMongoOneData(db, tb, bson.M{"_id": bson.ObjectIdHex(id)}, "", &tmp)
 	return tmp
 }
 
 // 更新
-func UpNumDeviceInfo(where bson.M, up bson.M, uid string) int {
-	db := comm.GetUserMgoDBName(uid)
+func UpNumDeviceInfo(where bson.M, up bson.M) int {
+	db := comm.GetMgoDBName()
 	tb := tableName.GetTableDeviceInfoListInfo()
 	up["ptime"] = time.Now().Unix()
 	return mgoDeal.UpdateNum(db, tb, up, where)
-}
-
-// 获取列表
-func GetListDeviceInfoSort(where bson.M, num int64, uid string, sort string) []*DeviceInfo {
-	list := []*DeviceInfo{}
-	db := comm.GetUserMgoDBName(uid)
-	tb := tableName.GetTableDeviceInfoListInfo()
-	err := mgoDeal.QueryMongoAllData(db, tb, where, sort, -1, num, &list)
-	if err != nil {
-		return list
-	}
-	return list
 }

@@ -39,8 +39,9 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 	uid := this.Sess.Uid
 	w := bson.M{}
 	w["group_id"] = req.GroupId
+	w["creator"] = uid
 	w["supportedActions"] = bson.M{"$regex": "send_message", "$options": "$i"}
-	accList := device.GetListDeviceInfo(w, -1, uid)
+	accList := device.GetListDeviceInfo(w, -1)
 	if len(accList) <= 0 {
 		return goError.NoAccountErr
 	}
@@ -164,7 +165,7 @@ func (this *SendMsgServer) GetSendMsgTaskList(req *info.GetSendMsgTaskListReq, r
 		}
 		if p, ok := data["group_id"]; ok {
 			if utils.GetString(p) != "" {
-				group := device.GetByIdDeviceGroup(utils.GetString(p), uid)
+				group := device.GetByIdDeviceGroup(utils.GetString(p))
 				tmp.GroupName = group.Name
 			}
 		}
@@ -265,12 +266,12 @@ func (this *SendMsgServer) GetSendMsgInfoList(req *info.GetSendMsgInfoListReq, r
 // 获取群发分组
 func (this *SendMsgServer) GetSendMsgGroup(req *info.NullReq, rsp *info.GetSendMsgGroupRsp) *goError.ErrRsp {
 	uid := this.Sess.Uid
-	groupList := device.GetListDeviceGroup(bson.M{}, -1, uid)
+	groupList := device.GetListDeviceGroup(bson.M{"creator": uid}, -1)
 	total := int64(0)
 	for _, group := range groupList {
 		tmp := &info.GetSendMsgGroupListInfo{}
-		count := device.GetCountDeviceInfo(bson.M{"group_id": group.Id.Hex()}, uid)
-		tmp.OnlineNum = device.GetCountDeviceInfo(bson.M{"group_id": group.Id.Hex(), "supportedActions": bson.M{"$regex": "send_message", "$options": "$i"}}, uid)
+		count := device.GetCountDeviceInfo(bson.M{"group_id": group.Id.Hex()})
+		tmp.OnlineNum = device.GetCountDeviceInfo(bson.M{"group_id": group.Id.Hex(), "supportedActions": bson.M{"$regex": "send_message", "$options": "$i"}})
 		if tmp.OnlineNum <= 0 {
 			continue
 		}
