@@ -31,3 +31,26 @@ func GetDeviceList(page int64) (*GetDeviceListRsp, error) {
 	}
 	return ret, nil
 }
+
+//发送真机消息
+func SendMsgDevice(req *SendMsgDeviceReq) (*SendMsgDeviceRsp, error) {
+	api := apiUrl + "api/v1/open/modules/mod_com.whatsapp/actions/send_message/dispatch"
+	headerMap := make(map[string]string)
+	headerMap["Content-Type"] = "application/json"
+	headerMap["X-Api-Key"] = apiKey
+	rsp := wxHttp.ZHttp(wxHttp.ZHttpReqParam{
+		Url:     api,
+		Headers: headerMap,
+		Method:  "post",
+		Content: req,
+		Timeout: 60,
+	})
+	ret := &SendMsgDeviceRsp{}
+	fmt.Println(string(rsp.Body))
+	if rsp.Err == nil {
+		jsoniter.UnmarshalFromString(string(rsp.Body), &ret)
+	} else {
+		return ret, rsp.Err
+	}
+	return ret, nil
+}

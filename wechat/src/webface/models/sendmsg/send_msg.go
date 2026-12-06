@@ -39,17 +39,11 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 	uid := this.Sess.Uid
 	w := bson.M{}
 	w["group_id"] = req.GroupId
-	w["status"] = int64(2)
+	w["supportedActions"] = bson.M{"$regex": "send_message", "$options": "$i"}
 	accList := device.GetListDeviceInfo(w, -1, uid)
 	if len(accList) <= 0 {
 		return goError.NoAccountErr
 	}
-	/*if req.SendType == 1 && req.MinTime < 15 {
-		return goError.SendMsgErr
-	}
-	if req.MinTime > req.MaxTime {
-		return goError.SendMsgErr2
-	}*/
 	//新增群发任务
 	tmp1 := &sendmsg.SendMsgTask{}
 	tmp1.Id = bson.NewObjectId()
@@ -63,23 +57,14 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 	tmp1.GroupId = req.GroupId
 	toString, _ := jsoniter.MarshalToString(req.MaterialList)
 	tmp1.MaterialListStr = toString
-	tmp1.Cname = req.Cname
 	sendmsg.AddSendMsgTask(tmp1, uid)
-	cacheTmp := &cache.SendMsgTaskInfo{}
-	cacheTmp.TaskId = tmp1.Id.Hex()
+
+	cacheTmp := &cache.SendMsgTaskConfig{}
+	taskId := tmp1.Id.Hex()
+	cacheTmp.TaskId = taskId
 	cacheTmp.DataPackId = req.DataPackId
 	cacheTmp.SendNum = req.SendNum
-	cacheTmp.MinTime = req.MinTime
-	cacheTmp.MaxTime = req.MaxTime
-	cacheTmp.NextTime = time.Now().Unix()
 	cacheTmp.Uid = uid
-	cacheTmp.Status = 2
-	cacheTmp.Step = 1
-	cacheTmp.IsAddFriend = req.IsAddFriend
-	cacheTmp.SendType = req.SendType
-	cacheTmp.Cname = req.Cname
-	cacheTmp.Cdesc = req.Cdesc
-	cacheTmp.Cpicture = req.Cpicture
 	for _, material := range req.MaterialList {
 		ma := cache.Material{
 			MaterialId: material.MaterialId,
@@ -89,21 +74,27 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 		}
 		cacheTmp.MaterialList = append(cacheTmp.MaterialList, ma)
 	}
+	cache.SetSendMsgTaskConfig(uid, tmp1.Id.Hex(), cacheTmp)
 
 	//添加群发详情
-	for _, accountInfo := range accList {
+	for _, deviceInfo := range accList {
 		tmp2 := &sendmsg.SendMsgInfo{}
 		tmp2.Id = bson.NewObjectId()
-		tmp2.TaskId = tmp1.Id.Hex()
-		tmp2.Account = accountInfo.DeviceId
-		tmp2.AccountStatus = 2
+		tmp2.TaskId = taskId
+		tmp2.DeviceId = deviceInfo.DeviceId
 		tmp2.Status = 2
 		tmp2.SendNum = req.SendNum
-		tmp2.SendType = req.SendType
-		tmp2.IsRecycleData = 1
 		sendmsg.AddSendMsgInfo(tmp2, uid)
+		//添加执行任务缓存
+		tmp := &cache.SendMsgTaskInfo{}
+		tmp.Uid = uid
+		tmp.TaskId = taskId
+		tmp.DeviceId = deviceInfo.DeviceId
+		tmp.TaskInfoId = tmp2.Id.Hex()
+		tmp.NextTime = time.Now().Unix()
+		cache.SetSendMsgTaskList(tmp)
 	}
-	cache.SetSendMsgTaskList(cacheTmp)
+
 	return nil
 }
 
@@ -198,11 +189,8 @@ func (this *SendMsgServer) GetSendMsgInfoList(req *info.GetSendMsgInfoListReq, r
 	tb := tableName.GetTableSendMsgInfoListInfo()
 	where := bson.M{}
 	where["task_id"] = req.TaskId
-	if req.Account != "" {
-		where["device"] = req.Account
-	}
-	if req.AccountStatus > 0 {
-		where["account_status"] = req.AccountStatus
+	if req.DeviceId != "" {
+		where["deviceId"] = req.DeviceId
 	}
 	if req.Status > 0 {
 		where["status"] = req.Status
@@ -226,11 +214,8 @@ func (this *SendMsgServer) GetSendMsgInfoList(req *info.GetSendMsgInfoListReq, r
 		if p, ok := data["_id"]; ok {
 			tmp.Id = utils.GetString(p)
 		}
-		if p, ok := data["device"]; ok {
-			tmp.Account = utils.GetString(p)
-		}
-		if p, ok := data["account_status"]; ok {
-			tmp.AccountStatus = utils.GetInt64(p)
+		if p, ok := data["deviceId"]; ok {
+			tmp.DeviceId = utils.GetString(p)
 		}
 		if p, ok := data["sucess_num"]; ok {
 			tmp.SucessNum = utils.GetInt64(p)
@@ -263,29 +248,12 @@ func (this *SendMsgServer) GetSendMsgInfoList(req *info.GetSendMsgInfoListReq, r
 		msgInfoList := sendmsg.GetListSendMsgInfo(bson.M{"task_id": req.TaskId}, -1, uid)
 		for _, msgInfo := range msgInfoList {
 			up := bson.M{}
-			count := cache.GetSendMsgTaskInfoCount(cache.SuccessNum, msgInfo.TaskId, msgInfo.Account)
+			count := cache.GetSendMsgTaskInfoCount(cache.SuccessNum, msgInfo.TaskId, msgInfo.DeviceId)
 			if msgInfo.SucessNum != count {
 				up["sucess_num"] = count
 			}
-			count10 := cache.GetSendMsgTaskInfoCount(cache.ArrivedNum, msgInfo.TaskId, msgInfo.Account)
+			count10 := cache.GetSendMsgTaskInfoCount(cache.ArrivedNum, msgInfo.TaskId, msgInfo.DeviceId)
 			up["arrived_num"] = count10
-
-			readNum := cache.GetSendMsgTaskInfoCount(cache.ReadNum, msgInfo.TaskId, msgInfo.Account)
-			replyNum := cache.GetSendMsgTaskInfoCount(cache.ReplyNum, msgInfo.TaskId, msgInfo.Account)
-			if count != 0 {
-				read_rate := fmt.Sprintf("%.4f", float64(readNum)/float64(count))
-				reply_rate := fmt.Sprintf("%.4f", float64(replyNum)/float64(count))
-				if msgInfo.ReadRate != read_rate {
-					up["read_rate"] = read_rate
-				}
-				if msgInfo.ReplyRate != reply_rate {
-					up["reply_rate"] = reply_rate
-				}
-			}
-			count2 := cache.GetSendMsgTaskInfoCount(cache.ReceiveMsgNum, msgInfo.TaskId, msgInfo.Account)
-			if msgInfo.ReceiveMsgNum != count2 {
-				up["receive_msg_num"] = count2
-			}
 			if len(up) > 0 {
 				sendmsg.UpSendMsgInfo(bson.M{"_id": msgInfo.Id}, up, uid)
 			}
@@ -302,7 +270,7 @@ func (this *SendMsgServer) GetSendMsgGroup(req *info.NullReq, rsp *info.GetSendM
 	for _, group := range groupList {
 		tmp := &info.GetSendMsgGroupListInfo{}
 		count := device.GetCountDeviceInfo(bson.M{"group_id": group.Id.Hex()}, uid)
-		tmp.OnlineNum = device.GetCountDeviceInfo(bson.M{"group_id": group.Id.Hex(), "status": int64(2)}, uid)
+		tmp.OnlineNum = device.GetCountDeviceInfo(bson.M{"group_id": group.Id.Hex(), "supportedActions": bson.M{"$regex": "send_message", "$options": "$i"}}, uid)
 		if tmp.OnlineNum <= 0 {
 			continue
 		}
@@ -321,9 +289,9 @@ func (this *SendMsgServer) DoBatchDelSendMsgTask(req *info.DoBatchDelSendMsgTask
 	for _, id := range req.Ids {
 		err := sendmsg.DelSendMsgTask(bson.M{"_id": bson.ObjectIdHex(id)}, uid)
 		if err == nil {
-			taskInfo := cache.GetSendMsgTaskInfo(id)
+			taskInfo := cache.GetSendMsgTaskConfig(uid, id)
 			taskInfo.IsClose = 1
-			cache.SetSendMsgTaskList(taskInfo)
+			cache.SetSendMsgTaskConfig(uid, id, taskInfo)
 			cache.DelSendMsgRecordInfo(id)
 			sendmsg.DelSendMsgInfo(bson.M{"task_id": id}, uid)
 		}
@@ -335,12 +303,11 @@ func (this *SendMsgServer) DoBatchDelSendMsgTask(req *info.DoBatchDelSendMsgTask
 func (this *SendMsgServer) DoBatchCloseSendMsgTask(req *info.DoBatchCloseSendMsgTaskReq, rsp *info.NullRsp) *goError.ErrRsp {
 	uid := this.Sess.Uid
 	for _, id := range req.Ids {
-		taskInfo := cache.GetSendMsgTaskInfo(id)
+		taskInfo := cache.GetSendMsgTaskConfig(uid, id)
 		taskInfo.IsClose = 1
-		cache.SetSendMsgTaskList(taskInfo)
+		cache.SetSendMsgTaskConfig(uid, id, taskInfo)
 		//任务结束
 		num := sendmsg.UpNumSendMsgTask(bson.M{"_id": bson.ObjectIdHex(id)}, bson.M{"status": int64(3), "reason": "任务关闭"}, uid)
-
 		if num > 0 {
 			sendmsg.UpSendMsgInfo(bson.M{"task_id": id, "status": int64(2)}, bson.M{"status": int64(3), "reason": "任务关闭"}, uid)
 		}
@@ -358,12 +325,7 @@ func (this *SendMsgServer) DoOutTaskExcel(req *info.DoOutTaskExcelReq, rsp *info
 		recordList := cache.GetSendMsgRecord(id)
 		for _, record := range recordList {
 			if record.IsArrived == 0 {
-				if record.Lid != "" {
-					exportStr = exportStr + record.Target + "-" + record.Lid + "\n"
-				} else {
-					exportStr = exportStr + record.Target + "\n"
-				}
-
+				exportStr = exportStr + record.Target + "\n"
 			}
 		}
 	}
@@ -414,7 +376,7 @@ func (this *SendMsgServer) DoOutTaskRecordExcel(req *info.DoOutTaskRecordExcelRe
 		if record.IsArrived == 1 {
 			arrivedStr = "已送达"
 		}
-		row = append(row, record.Account, record.Target, record.Content, sendTimeStr, arrivedStr, readStr, readTimeStr, reaplyStr, replyTimeStr)
+		row = append(row, record.DeviceId, record.Target, record.Content, sendTimeStr, arrivedStr, readStr, readTimeStr, reaplyStr, replyTimeStr)
 		values = append(values, row)
 	}
 	if len(values) <= 0 {

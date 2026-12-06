@@ -46,58 +46,41 @@ func doSendMsg(t time.Time, lock string) {
 	SetStaticData(lock, lock)
 	allTask := cache.GetSendMsgTaskList()
 	for _, taskInfo := range allTask {
-		if taskInfo.IsClose == 1 {
-			cache.DelSendMsgTaskList(taskInfo.TaskId)
-			continue
-		}
-
-		if taskInfo.SendType != 1 {
-			continue
-		}
-		if taskInfo.Status != 2 {
+		config := cache.GetSendMsgTaskConfig(taskInfo.Uid, taskInfo.TaskId)
+		if config.IsClose == 1 {
+			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 			continue
 		}
 		if taskInfo.NextTime > time.Now().Unix() {
 			continue
 		}
-		if taskInfo.Step > taskInfo.SendNum {
-			continue
-		}
-		num := cache.ScardDataPackListCount(taskInfo.Uid, taskInfo.DataPackId)
-		if num == 0 {
-			//没有数据了
-			err := sendmsg.UpSendMsgInfo(bson.M{"task_id": taskInfo.TaskId, "status": int64(2)}, bson.M{"status": int64(4), "reason": "粉丝数据不足"}, taskInfo.Uid)
-			if err == nil {
-				cache.DelSendMsgTaskList(taskInfo.TaskId)
+		//连续取两次数据都为空，直接更新任务失败
+		target := cache.SpopDataPackList(taskInfo.Uid, config.DataPackId)
+		if target == "" {
+			target = cache.SpopDataPackList(taskInfo.Uid, config.DataPackId)
+			if target == "" {
+				if taskInfo.TaskInfoId != "" {
+					sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(4), "reason": "粉丝数据不足"}, taskInfo.Uid)
+					cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
+					continue
+				}
 			}
-			continue
 		}
-		accList := sendmsg.GetListSendMsgInfo(bson.M{"task_id": taskInfo.TaskId, "status": int64(2)}, -1, taskInfo.Uid)
-		for _, accInfo := range accList {
-			//判断账号离线
-			/*aStatus := cache.GetAccountStatus(taskInfo.Uid, accInfo.Account)
-			if aStatus == 1 {
-				//离线
-				sendmsg.UpSendMsgInfo(bson.M{"_id": accInfo.Id}, bson.M{"status": int64(4), "reason": "终端不在线"}, taskInfo.Uid)
-				continue
-			}*/
-			materialListStr, _ := jsoniter.MarshalToString(taskInfo.MaterialList)
-			e := &event.TaskTypeSendMsgEventReq{
-				Account:           accInfo.Account,
-				Uid:               accInfo.Creator,
-				SendMsgTaskId:     accInfo.TaskId,
-				DataPackId:        taskInfo.DataPackId,
-				IsUp:              true,
-				SendMsgTaskInfoId: accInfo.Id.Hex(),
-				MaterialListStr:   materialListStr,
-				SendNum:           taskInfo.SendNum,
-				IsAddFriend:       taskInfo.IsAddFriend,
-			}
-			event.AddSendmsgTask(event.TaskTypeUserSendMsg, accInfo.Account, e)
+
+		materialListStr, _ := jsoniter.MarshalToString(config.MaterialList)
+		e := &event.TaskTypeSendMsgEventReq{
+			DeviceId:          taskInfo.DeviceId,
+			Uid:               taskInfo.Uid,
+			SendMsgTaskId:     taskInfo.TaskId,
+			Target:            target,
+			SendMsgTaskInfoId: taskInfo.TaskInfoId,
+			MaterialListStr:   materialListStr,
+			SendNum:           config.SendNum,
+			DataPackId:        config.DataPackId,
+			IsFirstSend:       true,
 		}
-		taskInfo.Step = taskInfo.Step + 1
-		taskInfo.NextTime = taskInfo.NextTime + taskInfo.MinTime
-		cache.SetSendMsgTaskList(taskInfo)
+		event.AddSendmsgTask(event.TaskTypeUserSendMsg, taskInfo.DeviceId, e)
+		cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 	}
 }
 

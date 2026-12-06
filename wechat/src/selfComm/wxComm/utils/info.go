@@ -27,3 +27,21 @@ type Device struct {
 	SupportedActions []string `json:"supportedActions"`
 	DisconnectedAtMs int64    `json:"disconnectedAtMs"`
 }
+
+type SendMsgDeviceReq struct {
+	DeviceID    string `json:"deviceId"`
+	ClientReqId string `json:"clientReqId"`
+	TimeoutSec  int64  `json:"timeoutSec"`
+	Args        struct {
+		Phone    string `json:"phone"`
+		Title    string `json:"title"`
+		SubTitle string `json:"subTitle"`
+		Content  string `json:"content"`
+		Url      string `json:"url"`
+	} `json:"args"`
+}
+
+type SendMsgDeviceRsp struct {
+	Code    int    `json:"code"`
+	Message string `json:"message"`
+}

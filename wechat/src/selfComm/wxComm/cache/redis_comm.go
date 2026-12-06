@@ -4,7 +4,6 @@ import (
 	"comm/redisDeal"
 	"comm/redisKeys"
 	jsoniter "github.com/json-iterator/go"
-	"strings"
 )
 
 // ======================================================================================================================
@@ -93,9 +92,27 @@ func GetAllDataPackList(uid string) []string {
 	return redisDeal.RedisSmembers(redisKeys.GetAllDataPackListKey(uid))
 }
 
+// ======================================================================================================================
+// 群发任务配置
+func SetSendMsgTaskConfig(uid, taskId string, tmp *SendMsgTaskConfig) {
+	redisDeal.RedisDoHSet(redisKeys.GetSendMsgTaskConfig(uid), taskId, tmp)
+}
+
+func GetSendMsgTaskConfig(uid, taskId string) *SendMsgTaskConfig {
+	tmp := &SendMsgTaskConfig{}
+	v := redisDeal.RedisDoHGetSrt(redisKeys.GetSendMsgTaskConfig(uid), taskId)
+	jsoniter.UnmarshalFromString(v, &tmp)
+	return tmp
+}
+
+func DelSendMsgTaskConfig(uid, taskId string) {
+	redisDeal.RedisSendHDel(redisKeys.GetSendMsgTaskConfig(uid), taskId)
+}
+
+// ======================================================================================================================
 // 群发任务
 func SetSendMsgTaskList(tmp *SendMsgTaskInfo) {
-	redisDeal.RedisDoHSet(redisKeys.GetAllSendMsgTaskList(), tmp.TaskId, tmp)
+	redisDeal.RedisDoHSet(redisKeys.GetAllSendMsgTaskList(), tmp.TaskInfoId, tmp)
 }
 
 // 群发任务
@@ -110,24 +127,24 @@ func GetSendMsgTaskList() []*SendMsgTaskInfo {
 	return tmpList
 }
 
-func GetSendMsgTaskInfo(taskId string) *SendMsgTaskInfo {
+func GetSendMsgTaskInfo(taskInfoId string) *SendMsgTaskInfo {
 	tmp := &SendMsgTaskInfo{}
-	v := redisDeal.RedisDoHGetSrt(redisKeys.GetAllSendMsgTaskList(), taskId)
+	v := redisDeal.RedisDoHGetSrt(redisKeys.GetAllSendMsgTaskList(), taskInfoId)
 	jsoniter.UnmarshalFromString(v, &tmp)
 	return tmp
 }
 
 // 群发任务详情
-func DelSendMsgTaskList(taskId string) {
-	redisDeal.RedisSendHDel(redisKeys.GetAllSendMsgTaskList(), taskId)
+func DelSendMsgTaskList(taskInfoId string) {
+	redisDeal.RedisSendHDel(redisKeys.GetAllSendMsgTaskList(), taskInfoId)
 }
 
 // =================================================
 // 群发任务明细
 func SetSendMsgRecord(tmp *SendMsgRecord) {
 	key := redisKeys.GetSendMsgTaskInfoKey(tmp.TaskId)
-	redisDeal.RedisDoHSet(key, tmp.RecordId, tmp)
-	redisDeal.RedisSendTtl(key, 2*60*60)
+	redisDeal.RedisDoHSet(key, tmp.ClientReqId, tmp)
+	//redisDeal.RedisSendTtl(key, 2*60*60)
 }
 
 func GetSendMsgRecord(taskId string) []*SendMsgRecord {
@@ -141,9 +158,9 @@ func GetSendMsgRecord(taskId string) []*SendMsgRecord {
 	return tmpList
 }
 
-func GetSendMsgRecordInfo(taskId, recordId string) *SendMsgRecord {
+func GetSendMsgRecordInfo(taskId, clientReqId string) *SendMsgRecord {
 	tmp := &SendMsgRecord{}
-	v := redisDeal.RedisDoHGetSrt(redisKeys.GetSendMsgTaskInfoKey(taskId), recordId)
+	v := redisDeal.RedisDoHGetSrt(redisKeys.GetSendMsgTaskInfoKey(taskId), clientReqId)
 	jsoniter.UnmarshalFromString(v, &tmp)
 	return tmp
 }
@@ -154,38 +171,12 @@ func DelSendMsgRecordInfo(taskId string) {
 
 // =================================================
 // acc_target 对应的TaskId
-func SetAccTargetTaskId(recordId, taskId string) {
-	nTaskId := ""
-	v := redisDeal.RedisDoHGetSrt(redisKeys.GetAccTargetTaskIdKey(), recordId)
-	if v == "" {
-		nTaskId = taskId
-		redisDeal.RedisSendHSet(redisKeys.GetAccTargetTaskIdKey(), recordId, nTaskId, 60*60)
-	} else {
-		if !strings.Contains(v, taskId) {
-			nTaskId = v + "_" + taskId
-			redisDeal.RedisSendHSet(redisKeys.GetAccTargetTaskIdKey(), recordId, nTaskId, 60*60)
-		}
-	}
+func SetAccTargetTaskId(clientReqId, taskId string) {
+	redisDeal.RedisSendHSet(redisKeys.GetAccTargetTaskIdKey(), clientReqId, taskId, 60*60)
 }
 
-func GetSetAccTargetTaskIdInfo(recordId string) []string {
-	ret := []string{}
-	v := redisDeal.RedisDoHGetSrt(redisKeys.GetAccTargetTaskIdKey(), recordId)
-	m := map[string]string{}
-	if v != "" {
-		split := strings.Split(v, "_")
-		for _, s := range split {
-			if _, ok := m[s]; ok {
-				//存在
-				continue
-			} else {
-				//不存在
-				m[s] = s
-				ret = append(ret, s)
-			}
-		}
-	}
-	return ret
+func GetSetAccTargetTaskIdInfo(clientReqId string) string {
+	return redisDeal.RedisDoHGetSrt(redisKeys.GetAccTargetTaskIdKey(), clientReqId)
 }
 
 // ================================================================

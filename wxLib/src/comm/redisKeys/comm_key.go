@@ -57,6 +57,11 @@ func GetAllSendMsgTaskList() string {
 	return fmt.Sprintf("%s_all_send_msg_task", comm.GetMgoDBName())
 }
 
+//群发任务配置
+func GetSendMsgTaskConfig(uid string) string {
+	return fmt.Sprintf("%s_send_msg_task_config", comm.GetUserMgoDBName(uid))
+}
+
 //缓存数据包内容
 func GetDataPackListKey(uid, keyStr string) string {
 	return fmt.Sprintf("%s_u_data_pack_list_key_1_%s", comm.GetUserMgoDBName(uid), keyStr)

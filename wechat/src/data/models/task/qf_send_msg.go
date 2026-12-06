@@ -32,71 +32,38 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 	reqStr, _ := jsoniter.MarshalToString(rsp.Req)
 	err = jsoniter.UnmarshalFromString(reqStr, &req)
 
-	if rsp.Code == -2 {
-		//粉丝数据不足
-		sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"status": int64(4), "reason": "粉丝数据不足"}, req.Uid)
-		return natsRpc.ESMR_SUCCEED
-	}
-
-	if rsp.Code == -6 {
-		//频道消息目前只支持纯文本
-		sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"status": int64(4), "reason": rsp.Message}, req.Uid)
-		return natsRpc.ESMR_SUCCEED
-	}
-
-	if rsp.Code == -3 || rsp.Code == -4 || rsp.Code == -5 {
-		//上传通讯录失败
-		target := req.Target
-		cache.SaddDataPackList(req.Uid, req.DataPackId, target)
-		if req.UpErrNum >= 3 {
-			//联系3次错误
-			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"status": int64(4), "reason": rsp.Message}, req.Uid)
-		} else {
-			req.Target = ""
-			req.UpErrNum = req.UpErrNum + 1
-			event.AddTask(event.TaskTypeUserSendMsg, req.Account, req)
-		}
-		return natsRpc.ESMR_SUCCEED
-	}
-
-	if rsp.Code != 0 && req.Account != "" {
+	if rsp.Code != 0 && req.DeviceId != "" {
 		//失败
-		record := cache.GetSendMsgRecordInfo(req.SendMsgTaskId, req.Account+"_"+req.Target)
+		record := cache.GetSendMsgRecordInfo(req.SendMsgTaskId, req.ClientReqId)
 		if record.Uid != "" {
 			record.ErrNum++
 			if record.ErrNum >= 3 {
 				//联系3次错误
 				sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(4), "reason": rsp.Message}, record.Uid)
-				if record.Step == 1 {
-					record.Status = 2
-					//把数据还回去
-					if record.DataPackId != "" {
-						target := req.Target
-						cache.SaddDataPackList(req.Uid, req.DataPackId, target)
-					}
+				record.Status = 2
+				//把数据还回去
+				if record.DataPackId != "" {
+					target := req.Target
+					cache.SaddDataPackList(req.Uid, record.DataPackId, target)
 				}
-				cache.SetSendMsgRecord(record)
 			} else {
 				//重试
+				config := cache.GetSendMsgTaskConfig(record.Uid, record.TaskId)
+				materialListStr, _ := jsoniter.MarshalToString(config.MaterialList)
 				e := &event.TaskTypeSendMsgEventReq{
-					Account:       record.Account,
-					Uid:           record.Uid,
-					SendMsgTaskId: record.TaskId,
-					Type:          record.MaterialType,
-					Target:        record.Target,
-					Lid:           record.Lid,
-					Jid:           record.Jid,
-					Content:       record.Content,
-					DataPackId:    record.DataPackId,
-					SendType:      record.SendType,
+					DeviceId:          record.DeviceId,
+					Uid:               record.Uid,
+					SendMsgTaskId:     record.TaskId,
+					Target:            record.Target,
+					SendMsgTaskInfoId: record.TaskInfoId,
+					MaterialListStr:   materialListStr,
+					SendNum:           record.SendNum,
+					DataPackId:        record.DataPackId,
 				}
-
-				event.AddTask(event.TaskTypeUserSendMsg, record.Account, e)
-
-				cache.SetSendMsgRecord(record)
+				event.AddTask(event.TaskTypeUserSendMsg, record.DeviceId, e)
 			}
+			cache.SetSendMsgRecord(record)
 		}
-
 	}
 	return natsRpc.ESMR_SUCCEED
 }

@@ -32,7 +32,7 @@ type GetSendMsgTaskListInfo struct {
 
 type GetSendMsgInfoListReq struct {
 	TaskId        string `json:"task_id"`        //必传
-	Account       string `json:"device"`         //账号查询
+	DeviceId      string `json:"deviceId"`       //账号查询
 	AccountStatus int64  `json:"account_status"` //账号状态 1-离线 2-在线
 	Status        int64  `json:"status"`         //任务状态 1-创建成功 2-执行中 3-关闭任务 3-停止群发 4-已完成
 	Sort          string `json:"sort"`           //已完成/群发数排序正序==>sucess_num   已完成/群发数排序倒序==>-sucess_num 已读率正序===>read_rate 已读率倒序===>-read_rate 回复率正序===>reply_rate  回复率倒序===>-reply_rate 接收消息总数正序====>receive_msg_num  接收消息总数倒序====>-receive_msg_num
@@ -46,8 +46,7 @@ type GetSendMsgInfoListRsp struct {
 }
 type GetSendMsgInfoListInfo struct {
 	Id            string  `json:"id"`
-	Account       string  `json:"device"`          //账号
-	AccountStatus int64   `json:"account_status" ` //账号状态 1-离线 2-在线
+	DeviceId      string  `json:"deviceId"`        //账号
 	SucessNum     int64   `json:"sucess_num"`      //已完成数量
 	SendNum       int64   `json:"send_num"`        //账号的群发条数
 	ReadRate      float64 `json:"read_rate"`       //已读率

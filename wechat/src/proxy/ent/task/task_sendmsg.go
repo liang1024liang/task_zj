@@ -5,9 +5,13 @@ import (
 	"comm/event"
 	"encoding/json"
 	"github.com/astaxie/beego/logs"
+	jsoniter "github.com/json-iterator/go"
+	"gopkg.in/mgo.v2/bson"
 	"natsRpc"
 	"proxy/ent/info"
 	"selfComm/wxComm/cache"
+	"selfComm/wxComm/utils"
+	"time"
 )
 
 // 发送消息-默认模式
@@ -20,14 +24,72 @@ func TaskTypeSendMsgEventHandler(msg *natsRpc.NatsMsg) int32 {
 		return natsRpc.ESMR_SUCCEED
 	}
 
-	if cache.GetSendMsgTaskInfo(req.SendMsgTaskId).IsClose == 1 {
-		cache.DelSendMsgTaskList(req.SendMsgTaskId)
-		//删除任务
-		cache.DelDoTask(req.TaskId)
-		return natsRpc.ESMR_SUCCEED
-	}
-
 	ret := &info.ResponseResult{}
+	//获取素材
+	mList := []cache.Material{}
+	jsoniter.UnmarshalFromString(req.MaterialListStr, &mList)
+	material := mList[0]
+
+	if material.Type != 7 {
+		ret.Code = -1
+		ret.Message = "目前支持文本超链"
+	}
+	req.Type = material.Type
+	req.Content = material.Content
+	req.Remark = material.Remark
+
+	advertise := info.Advertise{}
+	jsoniter.UnmarshalFromString(req.Content, &advertise)
+	if advertise.UrlType != 1 {
+		ret.Code = -1
+		ret.Message = "目前支持文本超链"
+	}
+	if ret.Code == 0 {
+
+		clientReqId := ""
+		if req.ClientReqId == "" {
+			clientReqId = bson.NewObjectId().Hex()
+			req.ClientReqId = clientReqId
+		} else {
+			clientReqId = req.ClientReqId
+		}
+
+		if req.IsFirstSend == true {
+			tmp := cache.SendMsgRecord{}
+			tmp.Uid = req.Uid
+			tmp.TaskId = req.SendMsgTaskId
+			tmp.TaskInfoId = req.SendMsgTaskInfoId
+			tmp.ClientReqId = clientReqId
+			tmp.DeviceId = req.DeviceId
+			tmp.Target = req.Target
+			tmp.SendTime = time.Now().Unix()
+			tmp.IsRead = 1
+			tmp.IsReply = 1
+			tmp.Status = 1
+			tmp.DataPackId = req.DataPackId
+			tmp.SendNum = req.SendNum
+			cache.SetSendMsgRecord(&tmp)
+			cache.SetAccTargetTaskId(clientReqId, tmp.TaskId)
+		}
+
+		//发送真机消息
+		sendParam := &utils.SendMsgDeviceReq{}
+		sendParam.DeviceID = req.DeviceId
+		sendParam.ClientReqId = clientReqId
+		sendParam.TimeoutSec = 30
+		sendParam.Args.Phone = req.Target
+		sendParam.Args.Url = advertise.Url
+		sendParam.Args.Title = advertise.Title
+		sendParam.Args.Content = advertise.Remark
+		sendResult, err1 := utils.SendMsgDevice(sendParam)
+		if err1 != nil {
+			ret.Code = -2
+			ret.Message = "请求错误"
+		} else {
+			ret.Code = int64(sendResult.Code)
+			ret.Message = sendResult.Message
+		}
+	}
 
 	ret.Req = req
 	ret.TaskId = req.TaskId

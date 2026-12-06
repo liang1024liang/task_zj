@@ -77,7 +77,7 @@ var (
 	PullFanErr           = &ErrRsp{100026, "拉粉分组的数量应该比拉群分组的多"}
 	PullFanNoAccountErr  = &ErrRsp{100027, "拉粉没有可用的账号"}
 	AdNoAccountErr       = &ErrRsp{100028, "营销没有可用的账号"}
-	NoAccountErr         = &ErrRsp{100029, "没有可用的账号"}
+	NoAccountErr         = &ErrRsp{100029, "没有可用的设备"}
 )
 
 var globalErrMap = map[int32]string{

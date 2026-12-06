@@ -17,12 +17,11 @@ type SendMsgTask struct {
 	Status          int64         `json:"status" bson:"status"`                       //任务状态 1-创建成功 2-执行中 3-关闭任务 4-停止群发 5-已完成
 	SendNum         int64         `json:"send_num" bson:"send_num"`                   //账号的群发条数
 	Reason          string        `json:"reason" bson:"reason"`                       //原因
-	AccountNum      int64         `json:"account_num" bson:"account_num"`             //账号总数
+	AccountNum      int64         `json:"account_num" bson:"account_num"`             //设备总数
 	OnlineNum       int64         `json:"online_num" bson:"online_num"`               //在线数量
 	Creator         string        `json:"creator" bson:"creator"`                     //创建者
 	ConfigStr       string        `json:"config_str" bson:"config_str"`               //配置信息
 	MaterialListStr string        `json:"material_list_str" bson:"material_list_str"` //素材的配置信息
-	Cname           string        `json:"cname" bson:"cname"`                         //频道名称
 	Itime           int64         `json:"itime" bson:"itime"`                         //创建时间
 	Ptime           int64         `json:"ptime" bson:"ptime"`                         //更新时间
 }

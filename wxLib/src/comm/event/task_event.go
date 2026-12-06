@@ -20,29 +20,18 @@ type TaskEventTaskIdInfo struct {
 type TaskTypeSendMsgEventReq struct {
 	Uid           string
 	SendMsgTaskId string
-	Account       string
+	SendMsgTaskInfoId string
+	DeviceId       string
 	Target        string
-	Lid           string
-	Jid           string
 	Type          int64 // 1-文字 2-图片 3-音频 4-视频 5-语音呼叫 6-名片
 	Content       string
 	Remark        string
 	DataPackId    string
-	//Chaos         bool
-
-	//================
-	IsUp              bool //是否上传通讯了 false-否 true-是
-	SendMsgTaskInfoId string
 	MaterialListStr   string
 	MaterialType      int64
-	UpErrNum          int64 `json:"up_err_num"` //上传通讯录失败次数
 	SendNum           int64
-	IsAddFriend       int64 //0-需要添加好友 1-不需要添加好友
-	Cname   string
-	Cdesc string
-	Cpicture string
-	ChannelJid    string
-	SendType     int64      //1-系统默认模式 2-快打模式 3-动态发送模式 4-频道快发模式 5-频道慢打模式
+	ClientReqId string
+	IsFirstSend        bool  //是否第一次发送 true 是，false 否
 	TaskEventTaskIdInfo
 }
 
