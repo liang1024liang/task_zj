@@ -108,6 +108,9 @@ func (this *DataPackServer) UpLoadFile(fileContent string, req *info.UpLoadFileR
 			allPhone := cache.GetAllDataPackList(uid)
 			phoneMap := BuildPhoneMapConcurrent10(allPhone)
 			for _, phoneStr := range phoneList {
+				if phoneStr == "" {
+					continue
+				}
 				if req.IntoType == 1 {
 					if _, ok := phoneMap[phoneStr]; ok {
 						repeatNum++
@@ -144,6 +147,9 @@ func (this *DataPackServer) UpLoadFile(fileContent string, req *info.UpLoadFileR
 			allPhone := cache.GetAllDataPackList(uid)
 			phoneMap := BuildPhoneMapConcurrent10(allPhone)
 			for _, phoneStr := range phoneList {
+				if phoneStr == "" {
+					continue
+				}
 				if req.IntoType == 1 {
 					if req.IntoType == 1 {
 						if _, ok := phoneMap[phoneStr]; ok {
