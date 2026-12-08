@@ -2,6 +2,7 @@ package utils
 
 import (
 	"fmt"
+	"github.com/astaxie/beego/logs"
 	jsoniter "github.com/json-iterator/go"
 	"selfComm/wxComm/wxHttp"
 	"utils"
@@ -34,6 +35,8 @@ func GetDeviceList(page int64) (*GetDeviceListRsp, error) {
 
 //发送真机消息
 func SendMsgDevice(req *SendMsgDeviceReq) (*SendMsgDeviceRsp, error) {
+	reqStr, _ := jsoniter.MarshalToString(req)
+	logs.Info("SendMsgDevice req:", reqStr)
 	api := apiUrl + "api/v1/open/modules/mod_com.whatsapp/actions/send_message/dispatch"
 	headerMap := make(map[string]string)
 	headerMap["Content-Type"] = "application/json"
@@ -45,10 +48,13 @@ func SendMsgDevice(req *SendMsgDeviceReq) (*SendMsgDeviceRsp, error) {
 		Content: req,
 		Timeout: 60,
 	})
+	logs.Info("SendMsgDevice rsp:", reqStr)
 	ret := &SendMsgDeviceRsp{}
 	if rsp.Err == nil {
+		logs.Info("SendMsgDevice rsp:", string(rsp.Body))
 		jsoniter.UnmarshalFromString(string(rsp.Body), &ret)
 	} else {
+		logs.Error("SendMsgDevice rsp:", rsp.Err.Error())
 		return ret, rsp.Err
 	}
 	return ret, nil
