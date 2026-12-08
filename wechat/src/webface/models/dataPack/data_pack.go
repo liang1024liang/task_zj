@@ -161,17 +161,16 @@ func (this *DataPackServer) UpLoadFile(fileContent string, req *info.UpLoadFileR
 				args = append(args, phoneStr)
 			}
 			BatchAddCache(uid, tmpId, args)
-			wh := bson.M{"_id": bson.ObjectIdHex(tmpId)}
-			up := bson.M{}
+			wh1 := bson.M{"_id": bson.ObjectIdHex(tmpId)}
+			up1 := bson.M{}
 			intoNum := cache.ScardDataPackListCount2(uid, tmpId)
 
-			up["into_num"] = intoNum
-			up["up_status"] = int64(2)
-			up["invalid_num"] = invalidNum + tmp.InvalidNum
-			up["repeat_num"] = repeatNum + tmp.RepeatNum
-			dataPack.UpDataPack(wh, up, uid)
-			inNum := intoNum - tmp.IntoNum
-			cache.SetSchedule(uid, tmpId, utils.IntToStr(inNum)+"_"+utils.IntToStr(int64(len(phoneList))-inNum))
+			up1["into_num"] = intoNum
+			up1["up_status"] = int64(2)
+			up1["invalid_num"] = invalidNum + tmp.InvalidNum
+			up1["repeat_num"] = repeatNum + tmp.RepeatNum
+			dataPack.UpDataPack(wh1, up1, uid)
+			cache.SetSchedule(uid, tmpId, utils.IntToStr(intoNum)+"_"+utils.IntToStr(int64(len(phoneList))-intoNum))
 		}(phoneArr, tmp.Id.Hex(), uid)
 		rsp.Id = req.Id
 	}
