@@ -21,11 +21,5 @@ func InitTaskHandler() error {
 		return err
 	}
 
-	//处理已读和已回复消息回调
-	err = natsRpc.HandlerNrpc(event.AccountMessageCallBackEvent, task.AccountMessageCallBackEventHandler)
-	if err != nil {
-		return err
-	}
-
 	return err
 }

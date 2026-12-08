@@ -38,6 +38,7 @@ type SendMsgDeviceReq struct {
 		SubTitle string `json:"subTitle"`
 		Content  string `json:"content"`
 		Url      string `json:"url"`
+		B64      string `json:"b64"`
 	} `json:"args"`
 }
 

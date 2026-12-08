@@ -9,6 +9,7 @@ import (
 	"gopkg.in/mgo.v2/bson"
 	"natsRpc"
 	"proxy/ent/info"
+	"selfComm/wxComm"
 	"selfComm/wxComm/cache"
 	"selfComm/wxComm/utils"
 	"time"
@@ -71,7 +72,7 @@ func TaskTypeSendMsgEventHandler(msg *natsRpc.NatsMsg) int32 {
 			cache.SetSendMsgRecord(&tmp)
 			cache.SetAccTargetTaskId(clientReqId, tmp.TaskId)
 		}
-
+		bStr, _, _ := wxComm.GetBase64ByUrl(advertise.Img)
 		//发送真机消息
 		sendParam := &utils.SendMsgDeviceReq{}
 		sendParam.DeviceID = req.DeviceId
@@ -80,7 +81,9 @@ func TaskTypeSendMsgEventHandler(msg *natsRpc.NatsMsg) int32 {
 		sendParam.Args.Phone = req.Target
 		sendParam.Args.Url = advertise.Url
 		sendParam.Args.Title = advertise.Title
+		sendParam.Args.SubTitle = advertise.Title
 		sendParam.Args.Content = advertise.Remark
+		sendParam.Args.B64 = bStr
 		sendResult, err1 := utils.SendMsgDevice(sendParam)
 		if err1 != nil {
 			ret.Code = -2

@@ -106,8 +106,6 @@ func CallDataTask(phone string, task_type int64, data map[string]interface{}, ts
 	switch task_type {
 	case event.TaskTypeUserMessageResult:
 		estr = event.AccountMessageResultEvent
-	case event.TaskTypeUserMessageCallBack:
-		estr = event.AccountMessageCallBackEvent
 	}
 	if estr == "" {
 		mlog.LogWxError(phone, "任务类型错误", task_type)

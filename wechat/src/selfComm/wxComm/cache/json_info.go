@@ -13,6 +13,7 @@ type SendMsgTaskConfig struct {
 	TaskId       string     `json:"task_id"`
 	DataPackId   string     `json:"data_pack_id"`  //数据包id
 	SendNum      int64      `json:"send_num"`      //账号每群发条数
+	IntervalTime int64      `json:"interval_time"` //间隔时间
 	MaterialList []Material `json:"material_list"` //素材列表
 	IsClose      int64      `json:"is_close"`      //是否关闭 0 - 否  1 - 是
 }
@@ -50,7 +51,7 @@ type SendMsgRecord struct {
 	ReadTime     int64      `json:"read_time"`     //已读时间
 	IsReply      int64      `json:"is_reply"`      //是否回复 1-未回复 2-已回复
 	ReplyTime    int64      `json:"reply_time"`    //回复时间
-	Status       int64      `json:"status"`        //1-发送中 2-发送失败 3-发送成功
+	Status       int64      `json:"status"`        //1-发送中 2-发送失败 3-发送成功 4-发送结果未知
 	MsgStatus    int64      `json:"msg_status"`    //发送状态 1-发送成功 2-发送失败
 	MaterialList []Material `json:"material_list"` //素材列表
 	MaterialType int64      `json:"material_type"` //类型 1-文字 2-图片 3-语音 4-视频 5-语音呼叫 6-名片

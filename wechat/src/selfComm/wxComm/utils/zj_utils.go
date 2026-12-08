@@ -46,7 +46,6 @@ func SendMsgDevice(req *SendMsgDeviceReq) (*SendMsgDeviceRsp, error) {
 		Timeout: 60,
 	})
 	ret := &SendMsgDeviceRsp{}
-	fmt.Println(string(rsp.Body))
 	if rsp.Err == nil {
 		jsoniter.UnmarshalFromString(string(rsp.Body), &ret)
 	} else {

@@ -17,5 +17,5 @@ type SendMsgData struct {
 	Submits map[string][]string `json:"submits"`
 }
 
-type AccountSendMsgResultRsp struct {
+type SendMsgResultRsp struct {
 }

@@ -7,8 +7,6 @@ const (
 	TaskTypeSendMsgEventBack = "TaskTypeSendMsgEventBack"
 	//处理消息发送结果
 	AccountMessageResultEvent = "AccountMessageResultEvent"
-	//处理消息回调
-	AccountMessageCallBackEvent = "AccountMessageCallBackEvent"
 )
 type TaskEventTaskIdInfo struct {
 	Phone    string
@@ -36,16 +34,16 @@ type TaskTypeSendMsgEventReq struct {
 }
 
 type ReceiveMessagesReq struct {
-	Id       string `json:"id"`
-	Account  string `json:"account"`
-	From     string `json:"from"`
-	Type     string `json:"type"`
-	Ctype    string `json:"ctype"`
-	Content  string `json:"content"`
-	Time     int64  `json:"time"`
-	To       string `json:"to"`
-	Read     bool   `json:"read"`
-	FromType int64  `json:"from_type"` //from是手机号还是lid 0-lid 1-手机号
-	IsSendPost bool   `json:"is_send_post"` //true 并发发送
+	RequestId       string `json:"requestId"`
+	ClientReqId  string `json:"clientReqId"`
+	DeviceId     string `json:"deviceId"`
+	ModuleId     string `json:"moduleId"`
+	Action    string `json:"action"`
+	State     string  `json:"state"` //SUCCEEDED FAILED
+	Ok       bool `json:"ok"`
+	Code       string `json:"code"`
+	Status     int   `json:"status"` // 4-服务端已发出 / 单勾 5对端设备已确认送达 / 双勾
+	DeliveryState     string   `json:"deliveryState"`//  succeeded  sent  delivered
+	Message string  `json:"message"`
 	TaskEventTaskIdInfo
 }
