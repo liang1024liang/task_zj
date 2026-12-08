@@ -61,18 +61,20 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 
 	if isSend {
 		config := cache.GetSendMsgTaskConfig(record.Uid, record.TaskId)
-		// 继续发送
-		tmp := &cache.SendMsgTaskInfo{}
-		tmp.Uid = record.Uid
-		tmp.TaskId = record.TaskId
-		tmp.DeviceId = record.DeviceId
-		tmp.TaskInfoId = record.TaskInfoId
-		intervalTime := config.IntervalTime
-		if intervalTime <= 0 {
-			intervalTime = 10
+		if config.IsClose != 1 {
+			// 继续发送
+			tmp := &cache.SendMsgTaskInfo{}
+			tmp.Uid = record.Uid
+			tmp.TaskId = record.TaskId
+			tmp.DeviceId = record.DeviceId
+			tmp.TaskInfoId = record.TaskInfoId
+			intervalTime := config.IntervalTime
+			if intervalTime <= 0 {
+				intervalTime = 10
+			}
+			tmp.NextTime = time.Now().Unix() + intervalTime*60
+			cache.SetSendMsgTaskList(tmp)
 		}
-		tmp.NextTime = time.Now().Unix() + intervalTime*60
-		cache.SetSendMsgTaskList(tmp)
 	}
 
 	return natsRpc.ESMR_SUCCEED
