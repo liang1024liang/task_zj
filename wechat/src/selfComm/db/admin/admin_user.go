@@ -26,7 +26,7 @@ func init() {
 			tmp.Pwd = comm.Md5("admin")
 			AddAdminUser(tmp)
 		}
-		group := device.GetOneDeviceGroup(bson.M{"name": "未分组"}, info.Id.Hex())
+		group := device.GetOneDeviceGroup(bson.M{"creator": info.Id.Hex(), "name": "未分组"})
 		if group.Name != "未分组" {
 			deviceTmp := &device.DeviceGroup{}
 			deviceTmp.Id = bson.NewObjectId()
