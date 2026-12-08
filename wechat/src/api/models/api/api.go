@@ -5,8 +5,6 @@ import (
 	"comm/comm"
 	"comm/event"
 	"comm/goError"
-	"github.com/astaxie/beego/logs"
-	jsoniter "github.com/json-iterator/go"
 )
 
 type ApiServer struct {
@@ -19,8 +17,8 @@ func (this *ApiServer) getUid() string {
 }
 
 func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp {
-	reqStr, _ := jsoniter.MarshalToString(req)
-	logs.Info("api request:", reqStr)
+	/*reqStr, _ := jsoniter.MarshalToString(req)
+	logs.Info("api request:", reqStr)*/
 	if req.Event == "module.action.receipt.batch" {
 		for _, item := range req.Items {
 			req1 := &event.ReceiveMessagesReq{}
