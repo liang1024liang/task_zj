@@ -4,6 +4,7 @@ import (
 	"comm/event"
 	jsoniter "github.com/json-iterator/go"
 	"gopkg.in/mgo.v2/bson"
+	"selfComm/db/admin"
 	"selfComm/db/sendmsg"
 	"selfComm/wxComm/cache"
 	"time"
@@ -86,14 +87,16 @@ func doSendMsg(t time.Time, lock string) {
 
 // 检查任务是否完成
 func checkTask(t time.Time) {
-	allTask := cache.GetSendMsgTaskList()
-	for _, taskInfo := range allTask {
-		count := sendmsg.GetCountSendMsgInfo(bson.M{"task_id": taskInfo.TaskId, "status": int64(2)}, taskInfo.Uid)
-		if count == 0 {
-			if taskInfo.TaskId != "" {
-				sendmsg.UpSendMsgTask(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskId)}, bson.M{"status": int64(5)}, taskInfo.Uid)
-				cache.DelSendMsgTaskList(taskInfo.TaskId)
+	userList := admin.GetListAdminUser(bson.M{}, -1)
+	for _, user := range userList {
+		uid := user.Id.Hex()
+		sendTaskList := sendmsg.GetListSendMsgTask(bson.M{"status": int64(2)}, -1, uid)
+		for _, sendTask := range sendTaskList {
+			count := sendmsg.GetCountSendMsgInfo(bson.M{"task_id": sendTask.Id.Hex(), "status": int64(2)}, uid)
+			if count == 0 {
+				sendmsg.UpSendMsgTask(bson.M{"_id": sendTask.Id}, bson.M{"status": int64(5)}, uid)
 			}
 		}
+
 	}
 }

@@ -48,7 +48,6 @@ func SendMsgDevice(req *SendMsgDeviceReq) (*SendMsgDeviceRsp, error) {
 		Content: req,
 		Timeout: 60,
 	})
-	logs.Info("SendMsgDevice rsp:", reqStr)
 	ret := &SendMsgDeviceRsp{}
 	if rsp.Err == nil {
 		logs.Info("SendMsgDevice rsp:", string(rsp.Body))

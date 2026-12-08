@@ -346,7 +346,7 @@ func (this *SendMsgServer) DoOutTaskExcel(req *info.DoOutTaskExcelReq, rsp *info
 
 // 导出日志
 func (this *SendMsgServer) DoOutTaskRecordExcel(req *info.DoOutTaskRecordExcelReq, rsp *info.DoOutTaskRecordExcelRsp) *goError.ErrRsp {
-	headers := []string{"账号", "粉丝账号", "消息内容", "推送时间", "是否送达", "是否已读", "已读时间", "是否回复", "回复时间"}
+	headers := []string{"设备", "粉丝账号", "消息内容", "推送时间", "是否送达", "是否已读", "已读时间", "是否回复", "回复时间"}
 	recordList := cache.GetSendMsgRecord(req.Id)
 	values := [][]interface{}{}
 	for _, record := range recordList {
