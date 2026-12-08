@@ -41,15 +41,16 @@ func clearData(t time.Time) {
 	}
 
 	where := bson.M{}
-	where["account_type"] = int64(2)
 	userList := admin.GetListAdminUser(where, -1)
 	for _, userInfo := range userList {
-
 		uid := userInfo.Id.Hex()
-
 		//群发
 		w8 := bson.M{}
 		w8["itime"] = bson.M{"$lt": time.Now().Unix() - 60*60*24*2}
+		task := sendmsg.GetListSendMsgTask(w8, -1, uid)
+		for _, item := range task {
+			cache.DelSendMsgTaskConfig(uid, item.Id.Hex())
+		}
 		sendmsg.DelSendMsgTask(w8, uid)
 		sendmsg.DelSendMsgInfo(w8, uid)
 	}
@@ -84,13 +85,13 @@ func CacheDel15_1() {
 	//if len(taskMap) <= 0 {
 	//	return
 	//}
-
 	sendMsgTaskList := cache.GetSendMsgTaskList()
 	for _, taskInfo := range sendMsgTaskList {
 		if _, ok := taskMap[taskInfo.TaskId]; !ok {
 			cache.DelSendMsgTaskList(taskInfo.TaskId)
 		}
 	}
+
 	logs.Info("================完成处理缓存[群发任务]================")
 }
 
