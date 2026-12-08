@@ -46,8 +46,10 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		count := cache.IncSendMsgTaskInfoCount(cache.SuccessNum, record.TaskId, record.DeviceId, 1)
 		if record.SendNum <= count {
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(5), "sucess_num": count}, record.Uid)
+		} else {
+			isSend = true
 		}
-		isSend = true
+
 	}
 
 	if req.State == "SUCCEEDED" && req.Status == 5 && req.DeliveryState == "delivered" {
@@ -57,10 +59,12 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		count := cache.IncSendMsgTaskInfoCount(cache.SuccessNum, record.TaskId, record.DeviceId, 1)
 		if record.SendNum <= count {
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(5), "sucess_num": count}, record.Uid)
+		} else {
+			isSend = true
 		}
 		cache.IncSendMsgTaskCount(cache.ArrivedNum, record.TaskId, 1)
 		cache.IncSendMsgTaskInfoCount(cache.ArrivedNum, record.TaskId, record.DeviceId, 1)
-		isSend = true
+
 	}
 
 	if req.State == "SUCCEEDED" && req.DeliveryState == "succeeded" {
