@@ -65,6 +65,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 	cacheTmp.TaskId = taskId
 	cacheTmp.DataPackId = req.DataPackId
 	cacheTmp.SendNum = req.SendNum
+	cacheTmp.IntervalTime = req.IntervalTime
 	cacheTmp.Uid = uid
 	for _, material := range req.MaterialList {
 		ma := cache.Material{

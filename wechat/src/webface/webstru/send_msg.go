@@ -58,21 +58,13 @@ type GetSendMsgInfoListInfo struct {
 }
 
 type AddSendMsgTaskReq struct {
-	Name            string     `json:"name"`              //活动名称
-	GroupId         string     `json:"group_id"`          //分组id
-	DataType        int64      `json:"data_type"`         //ws数据类型 1-ws粉丝数据
-	DataPackId      string     `json:"data_pack_id"`      //数据包id
-	SendType        int64      `json:"send_type"`         //1-系统默认模式 2-快打模式
-	SendNum         int64      `json:"send_num"`          //账号每群发条数
-	MinTime         int64      `json:"min_time"`          //间隔最小时间
-	MaxTime         int64      `json:"max_time"`          //间隔最大时间
-	SpeechSkillType int64      `json:"speech_skill_type"` //群发话术类型 1-自主添加
-	MaterialList    []Material `json:"material_list"`     //素材列表
-	ConfigStr       string     `json:"config_str"`        //配置信息
-	IsAddFriend     int64      `json:"is_add_friend"`     //是否添加好友 0-是 1-否
-	Cname           string     `json:"cname"`             //频道名称
-	Cdesc           string     `json:"cdesc"`             //频道描述
-	Cpicture        string     `json:"cpicture"`          //频道头像
+	Name         string     `json:"name"`          //活动名称
+	GroupId      string     `json:"group_id"`      //分组id
+	DataPackId   string     `json:"data_pack_id"`  //数据包id
+	SendNum      int64      `json:"send_num"`      //账号每群发条数
+	IntervalTime int64      `json:"interval_time"` //间隔时间
+	MaterialList []Material `json:"material_list"` //素材列表
+	ConfigStr    string     `json:"config_str"`    //配置信息
 }
 
 // 素材

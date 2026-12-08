@@ -67,7 +67,11 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		tmp.TaskId = record.TaskId
 		tmp.DeviceId = record.DeviceId
 		tmp.TaskInfoId = record.TaskInfoId
-		tmp.NextTime = time.Now().Unix() + config.IntervalTime*60
+		intervalTime := config.IntervalTime
+		if intervalTime <= 0 {
+			intervalTime = 10
+		}
+		tmp.NextTime = time.Now().Unix() + intervalTime*60
 		cache.SetSendMsgTaskList(tmp)
 	}
 
