@@ -8,7 +8,7 @@ import (
 )
 
 var apiUrl = "https://api.qialcu.com/"
-var apiKey = "xyk_7a74c553f2b9f79a48efbdbb6673179d66ba70e1d352d452"
+var apiKey = "xyk_0442f59b6ea07fcf8acd1159f917b5d971670ebe2eba5f58"
 
 //获取真机列表
 func GetDeviceList(page int64) (*GetDeviceListRsp, error) {

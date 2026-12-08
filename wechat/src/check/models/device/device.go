@@ -13,7 +13,7 @@ import (
 func TaskRun() {
 	go func() {
 		time.Sleep(2 * time.Second)
-		var ticker = time.NewTicker(1 * time.Hour)
+		var ticker = time.NewTicker(1 * time.Minute)
 		for {
 			select {
 			case t := <-ticker.C:
@@ -41,6 +41,7 @@ func GetAllDeviceList() {
 	user := admin.GetOneAdminUser(bson.M{"account": "admin"})
 	group := device.GetOneDeviceGroup(bson.M{"creator": user.Id.Hex(), "name": "未分组"})
 	uid := user.Id.Hex()
+	device.DelDeviceInfo(bson.M{})
 	var page int64 = 1
 	for {
 		rsp, err := utils.GetDeviceList(page)
