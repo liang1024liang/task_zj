@@ -10,6 +10,7 @@ import (
 	"selfComm/db/sendmsg"
 	"selfComm/wxComm/cache"
 	"time"
+	"utils"
 )
 
 func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
@@ -30,7 +31,7 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 	}
 	//发送失败
 	if req.State == "FAILED" {
-		sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(4), "reason": req.Code + "|" + req.Message}, record.Uid)
+		sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(4), "reason": utils.IntToStr(int64(req.Status)) + "|" + req.Code + "|" + req.Message}, record.Uid)
 		record.Status = 2
 		//把数据还回去
 		if record.DataPackId != "" {
