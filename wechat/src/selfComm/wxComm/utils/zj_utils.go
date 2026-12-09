@@ -35,8 +35,8 @@ func GetDeviceList(page int64) (*GetDeviceListRsp, error) {
 
 //发送真机消息
 func SendMsgDevice(req *SendMsgDeviceReq) (*SendMsgDeviceRsp, error) {
-	reqStr, _ := jsoniter.MarshalToString(req)
-	logs.Info("SendMsgDevice req:", reqStr)
+	/*reqStr, _ := jsoniter.MarshalToString(req)
+	logs.Info("SendMsgDevice req:", reqStr)*/
 	api := apiUrl + "api/v1/open/modules/mod_com.whatsapp/actions/send_message/dispatch"
 	headerMap := make(map[string]string)
 	headerMap["Content-Type"] = "application/json"
@@ -50,7 +50,7 @@ func SendMsgDevice(req *SendMsgDeviceReq) (*SendMsgDeviceRsp, error) {
 	})
 	ret := &SendMsgDeviceRsp{}
 	if rsp.Err == nil {
-		logs.Info("SendMsgDevice rsp:", string(rsp.Body))
+		//logs.Info("SendMsgDevice rsp:", string(rsp.Body))
 		jsoniter.UnmarshalFromString(string(rsp.Body), &ret)
 	} else {
 		logs.Error("SendMsgDevice rsp:", rsp.Err.Error())
