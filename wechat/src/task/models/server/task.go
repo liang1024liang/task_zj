@@ -4,6 +4,7 @@ import (
 	"comm/event"
 	"comm/redisDeal"
 	"comm/redisKeys"
+	"github.com/astaxie/beego/logs"
 	"task/models/CallTask"
 	"time"
 
@@ -52,6 +53,7 @@ func doMessageTaskResult(t time.Time) {
 func doSendmsg(t time.Time) {
 	key := redisKeys.GetAllTaskSendmsgList()
 	lkey := redisDeal.RedisDoLLen(key)
+	logs.Info("私发任务数量：", lkey)
 	if lkey == 0 { //没有任务
 		return
 	}

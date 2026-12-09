@@ -2,6 +2,7 @@ package sendmsg
 
 import (
 	"comm/event"
+	"github.com/astaxie/beego/logs"
 	jsoniter "github.com/json-iterator/go"
 	"gopkg.in/mgo.v2/bson"
 	"selfComm/db/admin"
@@ -46,6 +47,7 @@ func doSendMsg(t time.Time, lock string) {
 	defer DelStaticData(lock)
 	SetStaticData(lock, lock)
 	allTask := cache.GetSendMsgTaskList()
+	logs.Info("doSendMsg：", len(allTask))
 	for _, taskInfo := range allTask {
 		config := cache.GetSendMsgTaskConfig(taskInfo.Uid, taskInfo.TaskId)
 		if config.IsClose == 1 {
