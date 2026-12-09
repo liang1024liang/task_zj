@@ -36,34 +36,15 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 		//失败
 		record := cache.GetSendMsgRecordInfo(req.SendMsgTaskId, req.ClientReqId)
 		if record.Uid != "" {
-			record.ErrNum++
-			if record.ErrNum >= 3 {
-				//联系3次错误
-				sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(4), "reason": rsp.Message}, record.Uid)
-				record.Status = 2
-				//把数据还回去
-				if record.DataPackId != "" {
-					target := req.Target
-					cache.SaddDataPackList(req.Uid, record.DataPackId, target)
-				}
-			} else {
-				//重试
-				config := cache.GetSendMsgTaskConfig(record.Uid, record.TaskId)
-				materialListStr, _ := jsoniter.MarshalToString(config.MaterialList)
-				e := &event.TaskTypeSendMsgEventReq{
-					DeviceId:          record.DeviceId,
-					Uid:               record.Uid,
-					SendMsgTaskId:     record.TaskId,
-					Target:            record.Target,
-					SendMsgTaskInfoId: record.TaskInfoId,
-					MaterialListStr:   materialListStr,
-					SendNum:           record.SendNum,
-					DataPackId:        record.DataPackId,
-				}
-				event.AddTask(event.TaskTypeUserSendMsg, record.DeviceId, e)
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(4), "reason": rsp.Message}, record.Uid)
+			record.Status = 2
+			//把数据还回去
+			if record.DataPackId != "" {
+				target := req.Target
+				cache.SaddDataPackList(req.Uid, record.DataPackId, target)
 			}
-			cache.SetSendMsgRecord(record)
 		}
+		cache.SetSendMsgRecord(record)
 	}
 	return natsRpc.ESMR_SUCCEED
 }
