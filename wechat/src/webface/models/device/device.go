@@ -117,9 +117,8 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 	if req.ModuleState != "" {
 		where["moduleState"] = req.ModuleState
 	}
-
-	if req.SupportedActions != "" {
-		where["supportedActions"] = bson.M{"$regex": req.SupportedActions, "$options": "$i"}
+	if req.Available != "" {
+		where["available"] = req.Available
 	}
 
 	sort := ""
@@ -147,6 +146,9 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 		}
 		if p, ok := data["onlineState"]; ok {
 			tmp.OnlineState = utils.GetString(p)
+		}
+		if p, ok := data["available"]; ok {
+			tmp.Available = p
 		}
 		if p, ok := data["countryCode"]; ok {
 			tmp.CountryCode = utils.GetString(p)
@@ -205,9 +207,21 @@ func (this *DeviceServer) GetDevicesInfo(req *info.NullReq, rsp *info.GetDevices
 	rsp.DeviceNum = deviceCount
 	onlineCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "onlineState": "online"})
 	rsp.OnlineNum = onlineCount
-	LeastCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "supportedActions": bson.M{"$regex": "send_message", "$options": "$i"}})
+	LeastCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "available": true})
 	rsp.LeastNum = LeastCount
 	offlineCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "onlineState": "offline"})
 	rsp.OfflineNum = offlineCount
+
+	begin := utils.GetTimeBegin(time.Now().Unix())
+
+	todayDeviceCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "itime": bson.M{"$gte": begin}})
+	rsp.TodayDeviceNum = todayDeviceCount
+	todayOnlineCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "onlineState": "online", "itime": bson.M{"$gte": begin}})
+	rsp.TodayOnlineNum = todayOnlineCount
+	todayLeastCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "available": true, "itime": bson.M{"$gte": begin}})
+	rsp.TodayLeastNum = todayLeastCount
+	todayOfflineCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "onlineState": "offline", "itime": bson.M{"$gte": begin}})
+	rsp.TodayOfflineNum = todayOfflineCount
+
 	return nil
 }
