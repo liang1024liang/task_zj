@@ -25,6 +25,7 @@ type DoDeviceGroupReq struct {
 
 type GetDeviceInfoListReq struct {
 	GroupId          string `json:"group_id"`
+	DeviceId         string `json:"deviceId"`         //设备id
 	OnlineState      string `json:"onlineState"`      //设备状态`online`（Agent 终端长连接在线）、`offline`（Agent 终端已掉线）、`disabled`（已被后台禁用）。
 	CountryCode      string `json:"countryCode"`      //国家代码
 	ScreenState      string `json:"screenState"`      //屏幕状态`screen_off`（息屏） /`screen_on`（亮屏）

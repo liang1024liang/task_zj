@@ -1,7 +1,7 @@
 package utils
 
 import (
-	"fmt"
+	"github.com/astaxie/beego"
 	"github.com/astaxie/beego/logs"
 	jsoniter "github.com/json-iterator/go"
 	"selfComm/wxComm/wxHttp"
@@ -9,7 +9,7 @@ import (
 )
 
 var apiUrl = "https://api.qialcu.com/"
-var apiKey = "xyk_0442f59b6ea07fcf8acd1159f917b5d971670ebe2eba5f58"
+var apiKey = beego.AppConfig.String("apiKey")
 
 //获取真机列表
 func GetDeviceList(page int64) (*GetDeviceListRsp, error) {
@@ -24,7 +24,6 @@ func GetDeviceList(page int64) (*GetDeviceListRsp, error) {
 		Timeout: 60,
 	})
 	ret := &GetDeviceListRsp{}
-	fmt.Println(string(rsp.Body))
 	if rsp.Err == nil {
 		jsoniter.UnmarshalFromString(string(rsp.Body), &ret)
 	} else {

@@ -102,6 +102,9 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 	if req.GroupId != "" {
 		where["group_id"] = req.GroupId
 	}
+	if req.DeviceId != "" {
+		where["deviceId"] = req.DeviceId
+	}
 	if req.OnlineState != "" {
 		where["onlineState"] = req.OnlineState
 	}
