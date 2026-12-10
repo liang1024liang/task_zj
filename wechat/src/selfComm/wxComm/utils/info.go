@@ -17,6 +17,7 @@ type Device struct {
 	DeviceID         string   `json:"deviceId"`
 	OnlineState      string   `json:"onlineState"`
 	ModuleState      string   `json:"moduleState"`
+	Available        bool     `json:"available"`
 	CountryCode      string   `json:"countryCode"`
 	CountryName      string   `json:"countryName"`
 	DeviceModel      string   `json:"deviceModel"`

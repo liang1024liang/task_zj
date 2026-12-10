@@ -62,6 +62,7 @@ func GetAllDeviceList() {
 					tmp.Id = bson.NewObjectId()
 					tmp.DeviceId = deviceInfo.DeviceID
 					tmp.OnlineState = deviceInfo.OnlineState
+					tmp.Available = deviceInfo.Available
 					tmp.CountryCode = deviceInfo.CountryCode
 					tmp.CountryName = deviceInfo.CountryName
 					tmp.DeviceModel = deviceInfo.DeviceModel
@@ -79,6 +80,7 @@ func GetAllDeviceList() {
 					update := bson.M{}
 					update["deviceId"] = deviceInfo.DeviceID
 					update["onlineState"] = deviceInfo.OnlineState
+					update["available"] = deviceInfo.Available
 					update["countryCode"] = deviceInfo.CountryCode
 					update["countryName"] = deviceInfo.CountryName
 					update["deviceModel"] = deviceInfo.DeviceModel

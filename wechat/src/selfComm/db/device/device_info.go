@@ -15,6 +15,7 @@ type DeviceInfo struct {
 	GroupId          string        `json:"group_id" bson:"group_id"`                 //分组id
 	DeviceId         string        `json:"deviceId" bson:"deviceId"`                 //设备id
 	OnlineState      string        `json:"onlineState" bson:"onlineState"`           //设备状态 `online`（Agent 终端长连接在线）、`offline`（Agent 终端已掉线）、`disabled`（已被后台禁用）。
+	Available        bool          `json:"available" bson:"available"`               //是否可用
 	CountryCode      string        `json:"countryCode" bson:"countryCode"`           //国家代码
 	CountryName      string        `json:"countryName" bson:"countryName"`           //国家
 	DeviceModel      string        `json:"deviceModel" bson:"deviceModel"`           //设备型号
