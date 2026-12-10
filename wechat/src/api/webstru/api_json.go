@@ -31,18 +31,18 @@ type ActionItem struct {
 	CreatedAtMs   int64      `json:"createdAtMs"`
 	FinishedAtMs  int64      `json:"finishedAtMs"`
 	//设备回调的数据
-	OnlineState      string `json:"onlineState"`      //设备状态 `online`（Agent 终端长连接在线）、`offline`（Agent 终端已掉线）、`disabled`（已被后台禁用）。
-	Available        bool   `json:"available"`        //是否可用
-	CountryCode      string `json:"countryCode"`      //国家代码
-	CountryName      string `json:"countryName"`      //国家
-	DeviceModel      string `json:"deviceModel"`      //设备型号
-	ScreenState      string `json:"screenState"`      //屏幕状态 `screen_off`（息屏） / `screen_on`（亮屏）
-	LoadState        string `json:"loadState"`        //执行状态 `idle`（空闲可下发）、`busy`（正在执行其他指令）、`cooldown`（毫秒级冷却保护期）、`offline`（不可下发）。
-	AppVersionName   string `json:"appVersionName"`   //设备版本
-	ModuleVersion    string `json:"moduleVersion"`    //模块版本
-	ModuleState      string `json:"moduleState"`      //模块状态 `ready`（宿主模块会话已连接且能力就绪，可接收指令）、`offline`（宿主模块进程未运行或未就绪）
-	SupportedActions string `json:"supportedActions"` //支持的操作
-	DisconnectedAtMs int64  `json:"disconnectedAtMs"` //最近一次掉线时间
+	OnlineState      string   `json:"onlineState"`      //设备状态 `online`（Agent 终端长连接在线）、`offline`（Agent 终端已掉线）、`disabled`（已被后台禁用）。
+	Available        bool     `json:"available"`        //是否可用
+	CountryCode      string   `json:"countryCode"`      //国家代码
+	CountryName      string   `json:"countryName"`      //国家
+	DeviceModel      string   `json:"deviceModel"`      //设备型号
+	ScreenState      string   `json:"screenState"`      //屏幕状态 `screen_off`（息屏） / `screen_on`（亮屏）
+	LoadState        string   `json:"loadState"`        //执行状态 `idle`（空闲可下发）、`busy`（正在执行其他指令）、`cooldown`（毫秒级冷却保护期）、`offline`（不可下发）。
+	AppVersionName   string   `json:"appVersionName"`   //设备版本
+	ModuleVersion    string   `json:"moduleVersion"`    //模块版本
+	ModuleState      string   `json:"moduleState"`      //模块状态 `ready`（宿主模块会话已连接且能力就绪，可接收指令）、`offline`（宿主模块进程未运行或未就绪）
+	SupportedActions []string `json:"supportedActions"` //支持的操作
+	DisconnectedAtMs int64    `json:"disconnectedAtMs"` //最近一次掉线时间
 }
 
 type ActionData struct {
