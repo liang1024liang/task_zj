@@ -5,6 +5,7 @@ import (
 	"comm/goError"
 	"comm/mgoDeal"
 	"comm/tableName"
+	"fmt"
 	"gopkg.in/mgo.v2/bson"
 	"selfComm/db/device"
 	"time"
@@ -148,6 +149,7 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 			tmp.OnlineState = utils.GetString(p)
 		}
 		if p, ok := data["available"]; ok {
+			fmt.Println(p)
 			tmp.Available = p
 		}
 		if p, ok := data["countryCode"]; ok {
