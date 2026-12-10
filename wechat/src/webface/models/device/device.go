@@ -118,9 +118,9 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 	if req.ModuleState != "" {
 		where["moduleState"] = req.ModuleState
 	}
-	if req.Available != "" {
+	/*if req.Available != "" {
 		where["available"] = req.Available
-	}
+	}*/
 
 	sort := ""
 	rsp.List = []*info.GetDeviceInfoListInfo{}
