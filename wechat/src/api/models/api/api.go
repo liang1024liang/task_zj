@@ -5,6 +5,7 @@ import (
 	"comm/comm"
 	"comm/event"
 	"comm/goError"
+	"github.com/astaxie/beego/logs"
 	jsoniter "github.com/json-iterator/go"
 	"gopkg.in/mgo.v2/bson"
 	"selfComm/db/admin"
@@ -21,8 +22,7 @@ func (this *ApiServer) getUid() string {
 }
 
 func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp {
-	/*reqStr, _ := jsoniter.MarshalToString(req)
-	logs.Info("api request:", reqStr)*/
+
 	//设备回调
 	if req.Event == "agent.state.changed.batch" {
 		user := admin.GetOneAdminUser(bson.M{"account": "admin"})
@@ -73,6 +73,8 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 	}
 	//消息回调
 	if req.Event == "module.action.receipt.batch" {
+		reqStr, _ := jsoniter.MarshalToString(req)
+		logs.Info("api request:", reqStr)
 		for _, item := range req.Items {
 			req1 := &event.ReceiveMessagesReq{}
 			req1.RequestId = item.RequestID
