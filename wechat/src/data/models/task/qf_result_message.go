@@ -37,10 +37,8 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		if record.DataPackId != "" {
 			cache.SaddDataPackList(record.Uid, record.DataPackId, record.Target)
 		}
-	}
-
-	//发送结果已完成
-	if req.State == "SUCCEEDED" && req.Status == 4 && req.DeliveryState == "sent" {
+	} else if req.State == "SUCCEEDED" && req.Status == 4 && req.DeliveryState == "sent" {
+		//发送结果已完成
 		record.MsgStatus = 1
 		record.Status = 3
 		cache.IncSendMsgTaskCount(cache.SuccessNum, record.TaskId, 1)
@@ -51,9 +49,7 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 			isSend = true
 		}
 
-	}
-
-	if req.State == "SUCCEEDED" && req.Status == 5 && req.DeliveryState == "delivered" {
+	} else if req.State == "SUCCEEDED" && req.Status == 5 && req.DeliveryState == "delivered" {
 		record.MsgStatus = 1
 		record.Status = 3
 		cache.IncSendMsgTaskCount(cache.SuccessNum, record.TaskId, 1)
@@ -66,14 +62,13 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		cache.IncSendMsgTaskCount(cache.ArrivedNum, record.TaskId, 1)
 		cache.IncSendMsgTaskInfoCount(cache.ArrivedNum, record.TaskId, record.DeviceId, 1)
 
-	}
-
-	if req.State == "SUCCEEDED" && req.DeliveryState == "succeeded" {
-		record.Status = 4
+	} else {
+		sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(4), "reason": utils.IntToStr(int64(req.Status)) + "|" + req.Code + "|" + req.Message}, record.Uid)
+		record.Status = 2
+		//把数据还回去
 		if record.DataPackId != "" {
 			cache.SaddDataPackList(record.Uid, record.DataPackId, record.Target)
 		}
-		isSend = true
 	}
 	cache.SetSendMsgRecord(record)
 
