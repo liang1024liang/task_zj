@@ -24,15 +24,15 @@ type DoDeviceGroupReq struct {
 }
 
 type GetDeviceInfoListReq struct {
-	GroupId     string      `json:"group_id"`
-	OnlineState string      `json:"onlineState"` //设备状态`online`（Agent 终端长连接在线）、`offline`（Agent 终端已掉线）、`disabled`（已被后台禁用）。
-	CountryCode string      `json:"countryCode"` //国家代码
-	ScreenState string      `json:"screenState"` //屏幕状态`screen_off`（息屏） /`screen_on`（亮屏）
-	LoadState   string      `json:"loadState"`   //执行状态`idle`（空闲可下发）、`busy`（正在执行其他指令）、`cooldown`（毫秒级冷却保护期）、`offline`（不可下发）。
-	ModuleState string      `json:"moduleState"` //模块状态`ready`（宿主模块会话已连接且能力就绪，可接收指令）、`offline`（宿主模块进程未运行或未就绪）
-	Available   interface{} `json:"available"`   //是否可用
-	Page        int64       `json:"page"`
-	Limit       int64       `json:"limit"`
+	GroupId          string `json:"group_id"`
+	OnlineState      string `json:"onlineState"`      //设备状态`online`（Agent 终端长连接在线）、`offline`（Agent 终端已掉线）、`disabled`（已被后台禁用）。
+	CountryCode      string `json:"countryCode"`      //国家代码
+	ScreenState      string `json:"screenState"`      //屏幕状态`screen_off`（息屏） /`screen_on`（亮屏）
+	LoadState        string `json:"loadState"`        //执行状态`idle`（空闲可下发）、`busy`（正在执行其他指令）、`cooldown`（毫秒级冷却保护期）、`offline`（不可下发）。
+	ModuleState      string `json:"moduleState"`      //模块状态`ready`（宿主模块会话已连接且能力就绪，可接收指令）、`offline`（宿主模块进程未运行或未就绪）
+	SupportedActions string `json:"supportedActions"` //支持的操作
+	Page             int64  `json:"page"`
+	Limit            int64  `json:"limit"`
 }
 
 type GetDeviceInfoListRsp struct {
