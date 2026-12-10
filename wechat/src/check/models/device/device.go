@@ -13,7 +13,7 @@ import (
 func TaskRun() {
 	go func() {
 		time.Sleep(2 * time.Second)
-		var ticker = time.NewTicker(1 * time.Hour)
+		var ticker = time.NewTicker(1 * time.Minute)
 		for {
 			select {
 			case t := <-ticker.C:
