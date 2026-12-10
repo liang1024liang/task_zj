@@ -6,6 +6,7 @@ import (
 	jsoniter "github.com/json-iterator/go"
 	"gopkg.in/mgo.v2/bson"
 	"selfComm/db/admin"
+	"selfComm/db/device"
 	"selfComm/db/sendmsg"
 	"selfComm/wxComm/cache"
 	"time"
@@ -57,6 +58,7 @@ func doSendMsg(t time.Time, lock string) {
 		if taskInfo.NextTime > time.Now().Unix() {
 			continue
 		}
+
 		//连续取两次数据都为空，直接更新任务失败
 		target := cache.SpopDataPackList(taskInfo.Uid, config.DataPackId)
 		if target == "" {
@@ -67,6 +69,15 @@ func doSendMsg(t time.Time, lock string) {
 					cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 					continue
 				}
+			}
+		}
+
+		info := device.GetOneDeviceInfo(bson.M{"deviceId": taskInfo.DeviceId})
+		if info.ScreenState == "screen_on" {
+			if taskInfo.TaskInfoId != "" {
+				sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(4), "reason": "设备亮屏，不允许发送"}, taskInfo.Uid)
+				cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
+				continue
 			}
 		}
 
