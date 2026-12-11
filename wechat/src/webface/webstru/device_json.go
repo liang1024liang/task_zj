@@ -32,6 +32,8 @@ type GetDeviceInfoListReq struct {
 	LoadState        string `json:"loadState"`        //执行状态`idle`（空闲可下发）、`busy`（正在执行其他指令）、`cooldown`（毫秒级冷却保护期）、`offline`（不可下发）。
 	ModuleState      string `json:"moduleState"`      //模块状态`ready`（宿主模块会话已连接且能力就绪，可接收指令）、`offline`（宿主模块进程未运行或未就绪）
 	SupportedActions string `json:"supportedActions"` //支持的操作
+	WsStatus         int64  `json:"ws_status"`        //ws状态：0-全部， 1-正常，2-封号
+	ModuleId         string `json:"moduleId"`         //模块id mod_com.whatsapp(ws个人),mod_com.whatsapp.w4b(ws商业)
 	Page             int64  `json:"page"`
 	Limit            int64  `json:"limit"`
 }
@@ -56,6 +58,8 @@ type GetDeviceInfoListInfo struct {
 	ModuleState      string      `json:"moduleState"`      //模块状态`ready`（宿主模块会话已连接且能力就绪，可接收指令）、`offline`（宿主模块进程未运行或未就绪）
 	SupportedActions string      `json:"supportedActions"` //支持的操作
 	DisconnectedAtMs int64       `json:"disconnectedAtMs"` //最近一次掉线时间
+	WsStatus         int64       `json:"ws_status"`        //ws状态：0-全部， 1-正常，2-封号
+	ModuleId         string      `json:"moduleId"`         //模块id mod_com.whatsapp(ws个人),mod_com.whatsapp.w4b(ws商业)
 }
 
 type DoUpGroupReq struct {

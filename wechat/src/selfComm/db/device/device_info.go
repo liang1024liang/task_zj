@@ -27,7 +27,7 @@ type DeviceInfo struct {
 	ModuleState      string        `json:"moduleState" bson:"moduleState"`           //模块状态 `ready`（宿主模块会话已连接且能力就绪，可接收指令）、`offline`（宿主模块进程未运行或未就绪）
 	SupportedActions string        `json:"supportedActions" bson:"supportedActions"` //支持的操作
 	DisconnectedAtMs int64         `json:"disconnectedAtMs" bson:"disconnectedAtMs"` //最近一次掉线时间
-	WsStatus         int64         `json:"ws_status" bson:"ws_status"`               // 1-正常，2-封号
+	WsStatus         int64         `json:"ws_status" bson:"ws_status"`               //ws状态 1-正常，2-封号
 	WsTime           int64         `json:"ws_time" bson:"ws_time"`                   //封号时间
 
 	Creator string `json:"creator" bson:"creator"` //创建者

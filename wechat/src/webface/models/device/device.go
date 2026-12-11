@@ -123,6 +123,12 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 	if req.SupportedActions != "" {
 		where["supportedActions"] = bson.M{"$regex": req.SupportedActions, "$options": "$i"}
 	}
+	if req.WsStatus > 0 {
+		where["wsStatus"] = req.WsStatus
+	}
+	if req.ModuleId != "" {
+		where["moduleId"] = req.ModuleId
+	}
 
 	sort := ""
 	rsp.List = []*info.GetDeviceInfoListInfo{}
@@ -146,6 +152,9 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 		}
 		if p, ok := data["deviceId"]; ok {
 			tmp.DeviceId = utils.GetString(p)
+		}
+		if p, ok := data["moduleId"]; ok {
+			tmp.ModuleId = utils.GetString(p)
 		}
 		if p, ok := data["onlineState"]; ok {
 			tmp.OnlineState = utils.GetString(p)
@@ -182,6 +191,9 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 		}
 		if p, ok := data["disconnectedAtMs"]; ok {
 			tmp.DisconnectedAtMs = utils.GetInt64(p)
+		}
+		if p, ok := data["ws_status"]; ok {
+			tmp.WsStatus = utils.GetInt64(p)
 		}
 		rsp.List = append(rsp.List, tmp)
 	}
