@@ -42,70 +42,74 @@ func GetAllDeviceList() {
 	group := device.GetOneDeviceGroup(bson.M{"creator": user.Id.Hex(), "name": "未分组"})
 	uid := user.Id.Hex()
 	//device.DelDeviceInfo(bson.M{})
-	var page int64 = 1
-	for {
-		rsp, err := utils.GetDeviceList(page)
-		if err != nil {
-			logs.Info("GetAllDeviceList:", err)
-			return
-		}
-		if rsp == nil {
-			logs.Info("GetAllDeviceList rsp is nil")
-			return
-		}
-		if len(rsp.Data.List) != 0 {
-			for _, deviceInfo := range rsp.Data.List {
-				info := device.GetOneDeviceInfo(bson.M{"deviceId": deviceInfo.DeviceID})
-				if info.DeviceId == "" {
-					//新增
-					tmp := &device.DeviceInfo{}
-					tmp.Id = bson.NewObjectId()
-					tmp.DeviceId = deviceInfo.DeviceID
-					tmp.ModuleId = deviceInfo.ModuleId
-					tmp.OnlineState = deviceInfo.OnlineState
-					tmp.Available = deviceInfo.Available
-					tmp.CountryCode = deviceInfo.CountryCode
-					tmp.CountryName = deviceInfo.CountryName
-					tmp.DeviceModel = deviceInfo.DeviceModel
-					tmp.ScreenState = deviceInfo.ScreenState
-					tmp.LoadState = deviceInfo.LoadState
-					tmp.AppVersionName = deviceInfo.AppVersionName
-					tmp.ModuleVersion = deviceInfo.ModuleVersion
-					tmp.ModuleState = deviceInfo.ModuleState
-					supportedActionsStr, _ := jsoniter.MarshalToString(deviceInfo.SupportedActions)
-					tmp.SupportedActions = supportedActionsStr
-					tmp.DisconnectedAtMs = deviceInfo.DisconnectedAtMs
-					tmp.WsStatus = 1
-					tmp.GroupId = group.Id.Hex()
-					device.AddDeviceInfo(tmp, uid)
-				} else {
-					update := bson.M{}
-					update["deviceId"] = deviceInfo.DeviceID
-					update["moduleId"] = deviceInfo.ModuleId
-					update["onlineState"] = deviceInfo.OnlineState
-					update["available"] = deviceInfo.Available
-					update["countryCode"] = deviceInfo.CountryCode
-					update["countryName"] = deviceInfo.CountryName
-					update["deviceModel"] = deviceInfo.DeviceModel
-					update["screenState"] = deviceInfo.ScreenState
-					update["loadState"] = deviceInfo.LoadState
-					update["appVersionName"] = deviceInfo.AppVersionName
-					update["moduleVersion"] = deviceInfo.ModuleVersion
-					update["moduleState"] = deviceInfo.ModuleState
-					supportedActionsStr, _ := jsoniter.MarshalToString(deviceInfo.SupportedActions)
-					update["supportedActions"] = supportedActionsStr
-					update["disconnectedAtMs"] = deviceInfo.DisconnectedAtMs
-					update["ws_status"] = 1
-					//更新
-					device.UpDeviceInfo(bson.M{"_id": info.Id}, update)
+	modIds := []string{"mod_com.whatsapp", "mod_com.whatsapp.w4b"}
+	for i, modId := range modIds {
+		var page int64 = 1
+		for {
+			//个人版
+			rsp, err := utils.GetDeviceList(modId, page)
+			if err != nil {
+				logs.Info("GetAllDeviceList:", err)
+				return
+			}
+			if rsp == nil {
+				logs.Info("GetAllDeviceList rsp is nil")
+				return
+			}
+			if len(rsp.Data.List) != 0 {
+				for _, deviceInfo := range rsp.Data.List {
+					info := device.GetOneDeviceInfo(bson.M{"deviceId": deviceInfo.DeviceID})
+					if info.DeviceId == "" {
+						//新增
+						tmp := &device.DeviceInfo{}
+						tmp.Id = bson.NewObjectId()
+						tmp.DeviceId = deviceInfo.DeviceID
+						tmp.ModuleId = modIds[i]
+						tmp.OnlineState = deviceInfo.OnlineState
+						tmp.Available = deviceInfo.Available
+						tmp.CountryCode = deviceInfo.CountryCode
+						tmp.CountryName = deviceInfo.CountryName
+						tmp.DeviceModel = deviceInfo.DeviceModel
+						tmp.ScreenState = deviceInfo.ScreenState
+						tmp.LoadState = deviceInfo.LoadState
+						tmp.AppVersionName = deviceInfo.AppVersionName
+						tmp.ModuleVersion = deviceInfo.ModuleVersion
+						tmp.ModuleState = deviceInfo.ModuleState
+						supportedActionsStr, _ := jsoniter.MarshalToString(deviceInfo.SupportedActions)
+						tmp.SupportedActions = supportedActionsStr
+						tmp.DisconnectedAtMs = deviceInfo.DisconnectedAtMs
+						tmp.WsStatus = 1
+						tmp.GroupId = group.Id.Hex()
+						device.AddDeviceInfo(tmp, uid)
+					} else {
+						update := bson.M{}
+						update["deviceId"] = deviceInfo.DeviceID
+						update["moduleId"] = modIds[i]
+						update["onlineState"] = deviceInfo.OnlineState
+						update["available"] = deviceInfo.Available
+						update["countryCode"] = deviceInfo.CountryCode
+						update["countryName"] = deviceInfo.CountryName
+						update["deviceModel"] = deviceInfo.DeviceModel
+						update["screenState"] = deviceInfo.ScreenState
+						update["loadState"] = deviceInfo.LoadState
+						update["appVersionName"] = deviceInfo.AppVersionName
+						update["moduleVersion"] = deviceInfo.ModuleVersion
+						update["moduleState"] = deviceInfo.ModuleState
+						supportedActionsStr, _ := jsoniter.MarshalToString(deviceInfo.SupportedActions)
+						update["supportedActions"] = supportedActionsStr
+						update["disconnectedAtMs"] = deviceInfo.DisconnectedAtMs
+						update["ws_status"] = 1
+						//更新
+						device.UpDeviceInfo(bson.M{"_id": info.Id}, update)
+					}
 				}
 			}
+			// 没有数据，停止循环
+			if len(rsp.Data.List) == 0 {
+				break
+			}
+			page++
 		}
-		// 没有数据，停止循环
-		if len(rsp.Data.List) == 0 {
-			break
-		}
-		page++
 	}
 
 }

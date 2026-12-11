@@ -12,8 +12,8 @@ var apiUrl = "https://api.qialcu.com/"
 var apiKey = beego.AppConfig.String("apiKey")
 
 //获取真机列表
-func GetDeviceList(page int64) (*GetDeviceListRsp, error) {
-	api := apiUrl + "api/v1/open/modules/mod_com.whatsapp/agents?page=" + utils.IntToStr(page) + "&pageSize=200&includeOffline=true"
+func GetDeviceList(modId string, page int64) (*GetDeviceListRsp, error) {
+	api := apiUrl + "api/v1/open/modules/" + modId + "/agents?page=" + utils.IntToStr(page) + "&pageSize=200&includeOffline=true"
 	headerMap := make(map[string]string)
 	headerMap["Content-Type"] = "application/json"
 	headerMap["X-Api-Key"] = apiKey
