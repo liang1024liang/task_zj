@@ -13,7 +13,7 @@ import (
 func TaskRun() {
 	go func() {
 		time.Sleep(2 * time.Second)
-		var ticker = time.NewTicker(1 * time.Minute)
+		var ticker = time.NewTicker(2 * time.Hour)
 		for {
 			select {
 			case t := <-ticker.C:
@@ -23,6 +23,22 @@ func TaskRun() {
 					continue
 				}
 				go getDeviceList(t, "getDeviceList")
+			}
+		}
+	}()
+
+	go func() {
+		time.Sleep(2 * time.Second)
+		var ticker = time.NewTicker(1 * time.Hour)
+		for {
+			select {
+			case t := <-ticker.C:
+				val := GetStaticData("resetWsStatus")
+				if val != "" {
+					//正在执行
+					continue
+				}
+				go resetWsStatus(t, "resetWsStatus")
 			}
 		}
 	}()
@@ -111,4 +127,13 @@ func GetAllDeviceList() {
 		}
 	}
 
+}
+
+func resetWsStatus(t time.Time, lock string) {
+	defer DelStaticData(lock)
+	SetStaticData(lock, lock)
+	deviceInfoList := device.GetListDeviceInfo(bson.M{"ws_status": 2, "ws_time": bson.M{"$lt": time.Now().Unix() - 60*60*24}}, -1)
+	for _, deviceInfo := range deviceInfoList {
+		device.UpDeviceInfo(bson.M{"_id": deviceInfo.Id}, bson.M{"ws_status": 2, "ws_time": 0})
+	}
 }

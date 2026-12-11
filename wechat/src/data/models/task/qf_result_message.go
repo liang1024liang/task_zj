@@ -7,6 +7,7 @@ import (
 	"github.com/astaxie/beego/logs"
 	"gopkg.in/mgo.v2/bson"
 	"natsRpc"
+	"selfComm/db/device"
 	"selfComm/db/sendmsg"
 	"selfComm/wxComm/cache"
 	"time"
@@ -38,6 +39,12 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		if record.DataPackId != "" {
 			cache.SaddDataPackList(record.Uid, record.DataPackId, record.Target)
 		}
+
+		//ws为封号
+		if req.Status == 0 && req.Code == "ok" {
+			device.UpDeviceInfo(bson.M{"deviceId": record.DeviceId}, bson.M{"ws_status": 2, "ws_time": time.Now().Unix()})
+		}
+
 	}
 
 	//发送结果已完成
