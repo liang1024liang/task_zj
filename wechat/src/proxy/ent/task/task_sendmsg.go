@@ -76,6 +76,7 @@ func TaskTypeSendMsgEventHandler(msg *natsRpc.NatsMsg) int32 {
 		//发送真机消息
 		sendParam := &utils.SendMsgDeviceReq{}
 		sendParam.DeviceID = req.DeviceId
+		sendParam.ModuleId = req.ModuleId
 		sendParam.ClientReqId = clientReqId
 		sendParam.TimeoutSec = 30
 		sendParam.Args.Phone = req.Target

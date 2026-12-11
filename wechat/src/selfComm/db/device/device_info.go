@@ -14,6 +14,7 @@ type DeviceInfo struct {
 	Id               bson.ObjectId `json:"-" bson:"_id"`                             //主键ID
 	GroupId          string        `json:"group_id" bson:"group_id"`                 //分组id
 	DeviceId         string        `json:"deviceId" bson:"deviceId"`                 //设备id
+	ModuleId         string        `json:"moduleId" bson:"moduleId"`                 //模块id mod_com.whatsapp(ws个人),mod_com.whatsapp.w4b(ws商业)
 	OnlineState      string        `json:"onlineState" bson:"onlineState"`           //设备状态 `online`（Agent 终端长连接在线）、`offline`（Agent 终端已掉线）、`disabled`（已被后台禁用）。
 	Available        bool          `json:"available" bson:"available"`               //是否可用
 	CountryCode      string        `json:"countryCode" bson:"countryCode"`           //国家代码

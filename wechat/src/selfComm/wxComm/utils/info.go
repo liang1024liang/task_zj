@@ -15,6 +15,7 @@ type DeviceListData struct {
 
 type Device struct {
 	DeviceID         string   `json:"deviceId"`
+	ModuleId         string   `json:"moduleId"`
 	OnlineState      string   `json:"onlineState"`
 	ModuleState      string   `json:"moduleState"`
 	Available        bool     `json:"available"`
@@ -31,6 +32,7 @@ type Device struct {
 
 type SendMsgDeviceReq struct {
 	DeviceID    string `json:"deviceId"`
+	ModuleId    string `json:"moduleId"`
 	ClientReqId string `json:"clientReqId"`
 	TimeoutSec  int64  `json:"timeoutSec"`
 	Args        struct {

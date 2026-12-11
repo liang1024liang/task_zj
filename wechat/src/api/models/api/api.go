@@ -35,6 +35,7 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 				tmp := &device.DeviceInfo{}
 				tmp.Id = bson.NewObjectId()
 				tmp.DeviceId = item.DeviceID
+				tmp.ModuleId = item.ModuleID
 				tmp.OnlineState = item.OnlineState
 				tmp.Available = item.Available
 				tmp.CountryCode = item.CountryCode
@@ -53,6 +54,7 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 			} else {
 				update := bson.M{}
 				update["deviceId"] = item.DeviceID
+				update["moduleId"] = item.ModuleID
 				update["onlineState"] = item.OnlineState
 				update["available"] = item.Available
 				update["countryCode"] = item.CountryCode

@@ -20,6 +20,7 @@ type TaskTypeSendMsgEventReq struct {
 	SendMsgTaskId string
 	SendMsgTaskInfoId string
 	DeviceId       string
+	ModuleId        string
 	Target        string
 	Type          int64 // 1-文字 2-图片 3-音频 4-视频 5-语音呼叫 6-名片
 	Content       string

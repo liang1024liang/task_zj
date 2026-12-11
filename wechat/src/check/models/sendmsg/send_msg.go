@@ -84,6 +84,7 @@ func doSendMsg(t time.Time, lock string) {
 		materialListStr, _ := jsoniter.MarshalToString(config.MaterialList)
 		e := &event.TaskTypeSendMsgEventReq{
 			DeviceId:          taskInfo.DeviceId,
+			ModuleId:          info.ModuleId,
 			Uid:               taskInfo.Uid,
 			SendMsgTaskId:     taskInfo.TaskId,
 			Target:            target,
