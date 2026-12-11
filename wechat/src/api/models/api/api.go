@@ -49,6 +49,7 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 				supportedActionsStr, _ := jsoniter.MarshalToString(item.SupportedActions)
 				tmp.SupportedActions = supportedActionsStr
 				tmp.DisconnectedAtMs = item.DisconnectedAtMs
+				tmp.WsStatus = 1
 				tmp.GroupId = group.Id.Hex()
 				device.AddDeviceInfo(tmp, uid)
 			} else {

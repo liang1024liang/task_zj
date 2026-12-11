@@ -13,7 +13,7 @@ import (
 func TaskRun() {
 	go func() {
 		time.Sleep(2 * time.Second)
-		var ticker = time.NewTicker(1 * time.Hour)
+		var ticker = time.NewTicker(1 * time.Minute)
 		for {
 			select {
 			case t := <-ticker.C:
@@ -75,6 +75,7 @@ func GetAllDeviceList() {
 					supportedActionsStr, _ := jsoniter.MarshalToString(deviceInfo.SupportedActions)
 					tmp.SupportedActions = supportedActionsStr
 					tmp.DisconnectedAtMs = deviceInfo.DisconnectedAtMs
+					tmp.WsStatus = 1
 					tmp.GroupId = group.Id.Hex()
 					device.AddDeviceInfo(tmp, uid)
 				} else {
@@ -94,6 +95,7 @@ func GetAllDeviceList() {
 					supportedActionsStr, _ := jsoniter.MarshalToString(deviceInfo.SupportedActions)
 					update["supportedActions"] = supportedActionsStr
 					update["disconnectedAtMs"] = deviceInfo.DisconnectedAtMs
+					update["ws_status"] = 1
 					//更新
 					device.UpDeviceInfo(bson.M{"_id": info.Id}, update)
 				}
