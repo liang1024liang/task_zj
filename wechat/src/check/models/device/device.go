@@ -98,7 +98,6 @@ func GetAllDeviceList() {
 						supportedActionsStr, _ := jsoniter.MarshalToString(deviceInfo.SupportedActions)
 						update["supportedActions"] = supportedActionsStr
 						update["disconnectedAtMs"] = deviceInfo.DisconnectedAtMs
-						update["ws_status"] = 1
 						//更新
 						device.UpDeviceInfo(bson.M{"_id": info.Id}, update)
 					}
