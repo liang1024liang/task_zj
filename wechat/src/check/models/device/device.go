@@ -11,7 +11,7 @@ import (
 )
 
 func TaskRun() {
-	go func() {
+	/*go func() {
 		time.Sleep(2 * time.Second)
 		var ticker = time.NewTicker(2 * time.Hour)
 		for {
@@ -25,7 +25,7 @@ func TaskRun() {
 				go getDeviceList(t, "getDeviceList")
 			}
 		}
-	}()
+	}()*/
 
 	go func() {
 		time.Sleep(2 * time.Second)
