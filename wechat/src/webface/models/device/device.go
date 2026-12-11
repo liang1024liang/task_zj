@@ -124,7 +124,7 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 		where["supportedActions"] = bson.M{"$regex": req.SupportedActions, "$options": "$i"}
 	}
 	if req.WsStatus > 0 {
-		where["wsStatus"] = req.WsStatus
+		where["ws_status"] = req.WsStatus
 	}
 	if req.ModuleId != "" {
 		where["moduleId"] = req.ModuleId
