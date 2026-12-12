@@ -21,7 +21,7 @@ func GetDeviceList(modId string, page int64) (*GetDeviceListRsp, error) {
 		Url:     api,
 		Headers: headerMap,
 		Method:  "get",
-		Timeout: 60,
+		Timeout: 120,
 	})
 	ret := &GetDeviceListRsp{}
 	if rsp.Err == nil {
