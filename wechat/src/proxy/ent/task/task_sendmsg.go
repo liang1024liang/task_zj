@@ -83,7 +83,7 @@ func TaskTypeSendMsgEventHandler(msg *natsRpc.NatsMsg) int32 {
 		sendParam.Args.Url = advertise.Url
 		sendParam.Args.Title = advertise.Title
 		sendParam.Args.SubTitle = advertise.Title
-		sendParam.Args.Content = advertise.Remark + "\n" + advertise.Url
+		sendParam.Args.Content = advertise.Remark + advertise.Url
 		sendParam.Args.B64 = bStr
 		sendResult, err1 := utils.SendMsgDevice(sendParam)
 		if err1 != nil {
