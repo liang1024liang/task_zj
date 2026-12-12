@@ -232,6 +232,10 @@ func GetSchedule(uid, key2 string) string {
 
 // ======================================================================================================================
 // sendMsg的数量
+func SetSendMsgNum(inc int64) {
+	redisDeal.RedisDoHSet(redisKeys.GetSendMsgNumKey(), "sendMsg", inc)
+}
+
 func IncSendMsgNum(inc int64) {
 	redisDeal.RedisDoHincrby(redisKeys.GetSendMsgNumKey(), "sendMsg", inc)
 }

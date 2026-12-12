@@ -108,15 +108,22 @@ func doSendMsg(t time.Time, lock string) {
 // 检查任务是否完成
 func checkTask(t time.Time) {
 	userList := admin.GetListAdminUser(bson.M{}, -1)
+	isSetSendMsg := true
 	for _, user := range userList {
 		uid := user.Id.Hex()
 		sendTaskList := sendmsg.GetListSendMsgTask(bson.M{"status": int64(2)}, -1, uid)
+		if len(sendTaskList) > 0 {
+			isSetSendMsg = false
+		}
 		for _, sendTask := range sendTaskList {
 			count := sendmsg.GetCountSendMsgInfo(bson.M{"task_id": sendTask.Id.Hex(), "status": int64(2)}, uid)
 			if count == 0 {
 				sendmsg.UpSendMsgTask(bson.M{"_id": sendTask.Id}, bson.M{"status": int64(5)}, uid)
 			}
 		}
-
 	}
+	if isSetSendMsg {
+		cache.SetSendMsgNum(0)
+	}
+
 }
