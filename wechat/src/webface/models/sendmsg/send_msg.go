@@ -12,6 +12,7 @@ import (
 	"gopkg.in/mgo.v2/bson"
 	"io/ioutil"
 	"os"
+	"selfComm/db/admin"
 	"selfComm/db/dataPack"
 	"selfComm/db/device"
 	"selfComm/db/sendmsg"
@@ -35,6 +36,16 @@ func (this *SendMsgServer) getUid() string {
 
 // 群发任务-添加
 func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info.NullRsp) *goError.ErrRsp {
+
+	listAdminUser := admin.GetListAdminUser(bson.M{}, -1)
+	count := int64(0)
+	for _, user := range listAdminUser {
+		sendCount := sendmsg.GetCountSendMsgTask(bson.M{"status": int64(2)}, user.Id.Hex())
+		count = count + sendCount
+	}
+	if count <= 0 {
+		cache.SetSendMsgNum(0)
+	}
 
 	uid := this.Sess.Uid
 	w := bson.M{}
@@ -298,6 +309,15 @@ func (this *SendMsgServer) DoBatchDelSendMsgTask(req *info.DoBatchDelSendMsgTask
 			sendmsg.DelSendMsgInfo(bson.M{"task_id": id}, uid)
 		}
 	}
+	listAdminUser := admin.GetListAdminUser(bson.M{}, -1)
+	count := int64(0)
+	for _, user := range listAdminUser {
+		sendCount := sendmsg.GetCountSendMsgTask(bson.M{"status": int64(2)}, user.Id.Hex())
+		count = count + sendCount
+	}
+	if count <= 0 {
+		cache.SetSendMsgNum(0)
+	}
 	return nil
 }
 
@@ -313,6 +333,15 @@ func (this *SendMsgServer) DoBatchCloseSendMsgTask(req *info.DoBatchCloseSendMsg
 		if num > 0 {
 			sendmsg.UpSendMsgInfo(bson.M{"task_id": id, "status": int64(2)}, bson.M{"status": int64(3), "reason": "任务关闭"}, uid)
 		}
+	}
+	listAdminUser := admin.GetListAdminUser(bson.M{}, -1)
+	count := int64(0)
+	for _, user := range listAdminUser {
+		sendCount := sendmsg.GetCountSendMsgTask(bson.M{"status": int64(2)}, user.Id.Hex())
+		count = count + sendCount
+	}
+	if count <= 0 {
+		cache.SetSendMsgNum(0)
 	}
 	return nil
 }
