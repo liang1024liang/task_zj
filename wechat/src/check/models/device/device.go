@@ -13,7 +13,8 @@ import (
 func TaskRun() {
 	go func() {
 		time.Sleep(2 * time.Second)
-		var ticker = time.NewTicker(5 * time.Minute)
+		go GetAllDeviceList()
+		/*var ticker = time.NewTicker(5 * time.Minute)
 		for {
 			select {
 			case t := <-ticker.C:
@@ -24,7 +25,7 @@ func TaskRun() {
 				}
 				go getDeviceList(t, "getDeviceList")
 			}
-		}
+		}*/
 	}()
 
 	go func() {

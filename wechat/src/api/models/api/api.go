@@ -3,12 +3,7 @@ package api
 import (
 	info "api/webstru"
 	"comm/comm"
-	"comm/event"
 	"comm/goError"
-	jsoniter "github.com/json-iterator/go"
-	"gopkg.in/mgo.v2/bson"
-	"selfComm/db/admin"
-	"selfComm/db/device"
 )
 
 type ApiServer struct {
@@ -23,7 +18,7 @@ func (this *ApiServer) getUid() string {
 func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp {
 	/*reqStr, _ := jsoniter.MarshalToString(req)
 	logs.Info("api request:", reqStr)*/
-	//设备回调
+	/*//设备回调
 	if req.Event == "agent.state.changed.batch" {
 		user := admin.GetOneAdminUser(bson.M{"account": "admin"})
 		group := device.GetOneDeviceGroup(bson.M{"creator": user.Id.Hex(), "name": "未分组"})
@@ -92,6 +87,6 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 			req1.Message = item.Message
 			event.AddMessageTaskResult(event.TaskTypeUserMessageResult, req1.DeviceId, req1)
 		}
-	}
+	}*/
 	return nil
 }
