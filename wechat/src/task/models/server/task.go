@@ -57,7 +57,7 @@ func doSendmsg(t time.Time) {
 	if lkey == 0 { //没有任务
 		return
 	}
-	num := 10
+	num := 50
 	for i := 0; i < num; i++ {
 		time.Sleep(4 * time.Millisecond)
 		str := redisDeal.RedisDoRpop(key)

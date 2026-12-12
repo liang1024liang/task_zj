@@ -33,6 +33,7 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 
 	//发送失败
 	if req.State == "FAILED" {
+		cache.IncSendMsgNum(-1)
 		sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(4), "reason": utils.IntToStr(int64(req.Status)) + "|" + req.Code + "|" + req.Message}, record.Uid)
 		record.Status = 2
 		//把数据还回去
@@ -52,6 +53,7 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		record.MsgStatus = 1
 		record.Status = 3
 		if record.IsArrived != 2 {
+			cache.IncSendMsgNum(-1)
 			cache.IncSendMsgTaskCount(cache.SuccessNum, record.TaskId, 1)
 			count := cache.IncSendMsgTaskInfoCount(cache.SuccessNum, record.TaskId, record.DeviceId, 1)
 			if record.SendNum <= count {
@@ -69,6 +71,7 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		cache.IncSendMsgTaskCount(cache.ArrivedNum, record.TaskId, 1)
 		cache.IncSendMsgTaskInfoCount(cache.ArrivedNum, record.TaskId, record.DeviceId, 1)
 		if record.Status != 3 {
+			cache.IncSendMsgNum(-1)
 			record.Status = 3
 			cache.IncSendMsgTaskCount(cache.SuccessNum, record.TaskId, 1)
 			count := cache.IncSendMsgTaskInfoCount(cache.SuccessNum, record.TaskId, record.DeviceId, 1)
@@ -81,6 +84,7 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 	}
 
 	if req.State == "SUCCEEDED" && req.DeliveryState == "succeeded" {
+		cache.IncSendMsgNum(-1)
 		record.Status = 4
 		if record.DataPackId != "" {
 			cache.SaddDataPackList(record.Uid, record.DataPackId, record.Target)

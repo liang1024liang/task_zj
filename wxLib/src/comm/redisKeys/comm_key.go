@@ -113,5 +113,10 @@ func GetAllTaskMessageResultList() string {
 	return fmt.Sprintf("%s_l_task_all_task_message_result_list_key", comm.GetMgoDBName())
 }
 
+//acc_target对应的taskid
+func GetSendMsgNumKey() string {
+	return fmt.Sprintf("%s_send_msg_num_key", comm.GetMgoDBName())
+}
+
 
 

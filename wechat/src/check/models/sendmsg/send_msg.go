@@ -59,6 +59,11 @@ func doSendMsg(t time.Time, lock string) {
 			continue
 		}
 
+		num := cache.GetSendMsgNum()
+		if num >= 100 {
+			continue
+		}
+
 		//连续取两次数据都为空，直接更新任务失败
 		target := cache.SpopDataPackList(taskInfo.Uid, config.DataPackId)
 		if target == "" {
@@ -96,6 +101,7 @@ func doSendMsg(t time.Time, lock string) {
 		}
 		event.AddSendmsgTask(event.TaskTypeUserSendMsg, taskInfo.DeviceId, e)
 		cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
+		cache.IncSendMsgNum(1)
 	}
 }
 
