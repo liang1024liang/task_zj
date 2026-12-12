@@ -58,7 +58,7 @@ func GetAllDeviceList() {
 	user := admin.GetOneAdminUser(bson.M{"account": "admin"})
 	group := device.GetOneDeviceGroup(bson.M{"creator": user.Id.Hex(), "name": "未分组"})
 	uid := user.Id.Hex()
-	//device.DelDeviceInfo(bson.M{})
+	device.DelDeviceInfo(bson.M{})
 	modIds := []string{"mod_com.whatsapp", "mod_com.whatsapp.w4b"}
 	for i, modId := range modIds {
 		var page int64 = 1
