@@ -36,9 +36,9 @@ func GetDeviceList(modId string, page int64) (*GetDeviceListRsp, error) {
 func SendMsgDevice(req *SendMsgDeviceReq) (*SendMsgDeviceRsp, error) {
 	/*reqStr, _ := jsoniter.MarshalToString(req)
 	logs.Info("SendMsgDevice req:", reqStr)*/
-	req.ModuleId = "mod_com.whatsapp"
-	/*if req.ModuleId == "" {
-	}*/
+	if req.ModuleId == "" {
+		req.ModuleId = "mod_com.whatsapp"
+	}
 	api := apiUrl + "api/v1/open/modules/" + req.ModuleId + "/actions/send_message/dispatch"
 	headerMap := make(map[string]string)
 	headerMap["Content-Type"] = "application/json"
