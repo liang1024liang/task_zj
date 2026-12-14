@@ -38,7 +38,7 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		record.Status = 2
 		//把数据还回去
 		if record.DataPackId != "" {
-			cache.SaddDataPackList(record.Uid, record.DataPackId, record.Target)
+			cache.SaddDataPackListErr(record.Uid, record.DataPackId, record.Target)
 		}
 
 		//ws为封号
@@ -87,7 +87,7 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		cache.IncSendMsgNum(-1)
 		record.Status = 4
 		if record.DataPackId != "" {
-			cache.SaddDataPackList(record.Uid, record.DataPackId, record.Target)
+			cache.SaddDataPackListErr(record.Uid, record.DataPackId, record.Target)
 		}
 		isSend = true
 	}
