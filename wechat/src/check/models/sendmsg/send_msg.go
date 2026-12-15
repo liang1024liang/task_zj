@@ -1,12 +1,10 @@
 package sendmsg
 
 import (
-	"comm/event"
+	"fmt"
 	"github.com/astaxie/beego/logs"
-	jsoniter "github.com/json-iterator/go"
 	"gopkg.in/mgo.v2/bson"
 	"selfComm/db/admin"
-	"selfComm/db/device"
 	"selfComm/db/sendmsg"
 	"selfComm/wxComm/cache"
 	"time"
@@ -60,11 +58,13 @@ func doSendMsg(t time.Time, lock string) {
 		}
 
 		num := cache.GetSendMsgNum()
+		fmt.Println("执行中的任务：", num)
 		if num >= 100 {
+			fmt.Println("任务跳过了：", num)
 			continue
 		}
 
-		//连续取两次数据都为空，直接更新任务失败
+		/*//连续取两次数据都为空，直接更新任务失败
 		target := cache.SpopDataPackList(taskInfo.Uid, config.DataPackId)
 		if target == "" {
 			target = cache.SpopDataPackList(taskInfo.Uid, config.DataPackId)
@@ -84,9 +84,9 @@ func doSendMsg(t time.Time, lock string) {
 				cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 				continue
 			}
-		}
+		}*/
 
-		materialListStr, _ := jsoniter.MarshalToString(config.MaterialList)
+		/*materialListStr, _ := jsoniter.MarshalToString(config.MaterialList)
 		e := &event.TaskTypeSendMsgEventReq{
 			DeviceId:          taskInfo.DeviceId,
 			ModuleId:          info.ModuleId,
@@ -99,7 +99,7 @@ func doSendMsg(t time.Time, lock string) {
 			DataPackId:        config.DataPackId,
 			IsFirstSend:       true,
 		}
-		event.AddSendmsgTask(event.TaskTypeUserSendMsg, taskInfo.DeviceId, e)
+		event.AddSendmsgTask(event.TaskTypeUserSendMsg, taskInfo.DeviceId, e)*/
 		cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 		cache.IncSendMsgNum(1)
 	}

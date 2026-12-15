@@ -424,7 +424,8 @@ func (this *DataPackServer) DoOutPutData(req *info.DoOutPutDataReq, rsp *info.Do
 		phoneList = cache.SmembersDataPackList(uid, req.Id)
 	} else if req.Type == 3 {
 		//导出异常数据
-		phoneList = cache.SmembersDataPackListErr(uid, req.Id)
+		phoneList = cache.
+			SmembersDataPackListErr(uid, req.Id)
 		go func(phoneList []string) {
 			var args []interface{}
 			for _, smember := range phoneList {
