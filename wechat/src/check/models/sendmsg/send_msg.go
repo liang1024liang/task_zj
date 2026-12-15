@@ -60,7 +60,7 @@ func doSendMsg(t time.Time, lock string) {
 		}
 
 		num := cache.GetSendMsgNum()
-		if num >= 100 {
+		if num >= 60 {
 			continue
 		}
 
