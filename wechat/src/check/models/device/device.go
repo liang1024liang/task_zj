@@ -140,6 +140,6 @@ func resetWsStatus(t time.Time, lock string) {
 	SetStaticData(lock, lock)
 	deviceInfoList := device.GetListDeviceInfo(bson.M{"ws_status": 2, "ws_time": bson.M{"$lt": time.Now().Unix() - 60*60*24}}, -1)
 	for _, deviceInfo := range deviceInfoList {
-		device.UpDeviceInfo(bson.M{"_id": deviceInfo.Id}, bson.M{"ws_status": 2, "ws_time": 0})
+		device.UpDeviceInfo(bson.M{"_id": deviceInfo.Id}, bson.M{"ws_status": 1, "ws_time": 0})
 	}
 }
