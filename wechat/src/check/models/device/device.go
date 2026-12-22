@@ -94,6 +94,9 @@ func GetAllDeviceList() {
 						supportedActionsStr, _ := jsoniter.MarshalToString(deviceInfo.SupportedActions)
 						tmp.SupportedActions = supportedActionsStr
 						tmp.DisconnectedAtMs = deviceInfo.DisconnectedAtMs
+						tmp.State = deviceInfo.State
+						tmp.SupportBanAppealState = deviceInfo.SupportBanAppealState
+						tmp.Phone = deviceInfo.Phone
 						tmp.WsStatus = 1
 						tmp.GroupId = group.Id.Hex()
 						device.AddDeviceInfo(tmp, uid)
@@ -114,6 +117,9 @@ func GetAllDeviceList() {
 						supportedActionsStr, _ := jsoniter.MarshalToString(deviceInfo.SupportedActions)
 						update["supportedActions"] = supportedActionsStr
 						update["disconnectedAtMs"] = deviceInfo.DisconnectedAtMs
+						update["state"] = deviceInfo.State
+						update["supportBanAppealState"] = deviceInfo.SupportBanAppealState
+						update["phone"] = deviceInfo.Phone
 						//更新
 						device.UpDeviceInfo(bson.M{"_id": info.Id}, update)
 					}

@@ -49,6 +49,9 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 				supportedActionsStr, _ := jsoniter.MarshalToString(item.SupportedActions)
 				tmp.SupportedActions = supportedActionsStr
 				tmp.DisconnectedAtMs = item.DisconnectedAtMs
+				tmp.State = item.State
+				tmp.SupportBanAppealState = item.SupportBanAppealState
+				tmp.Phone = item.Phone
 				tmp.WsStatus = 1
 				tmp.GroupId = group.Id.Hex()
 				device.AddDeviceInfo(tmp, uid)
@@ -62,13 +65,16 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 				update["countryName"] = item.CountryName
 				update["deviceModel"] = item.DeviceModel
 				update["screenState"] = item.ScreenState
-				//update["loadState"] = item.LoadState
+				update["loadState"] = item.LoadState
 				update["appVersionName"] = item.AppVersionName
 				update["moduleVersion"] = item.ModuleVersion
 				update["moduleState"] = item.ModuleState
 				supportedActionsStr, _ := jsoniter.MarshalToString(item.SupportedActions)
 				update["supportedActions"] = supportedActionsStr
 				update["disconnectedAtMs"] = item.DisconnectedAtMs
+				update["state"] = item.State
+				update["supportBanAppealState"] = item.SupportBanAppealState
+				update["phone"] = item.Phone
 				//更新
 				device.UpDeviceInfo(bson.M{"_id": info.Id}, update)
 			}

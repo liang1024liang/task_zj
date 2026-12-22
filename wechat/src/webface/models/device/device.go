@@ -129,6 +129,12 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 	if req.ModuleId != "" {
 		where["moduleId"] = req.ModuleId
 	}
+	if req.State != "" {
+		where["state"] = req.State
+	}
+	if req.SupportBanAppealState != "" {
+		where["supportBanAppealState"] = req.SupportBanAppealState
+	}
 
 	sort := ""
 	rsp.List = []*info.GetDeviceInfoListInfo{}
@@ -194,6 +200,18 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 		}
 		if p, ok := data["ws_status"]; ok {
 			tmp.WsStatus = utils.GetInt64(p)
+		}
+		if p, ok := data["state"]; ok {
+			tmp.State = utils.GetString(p)
+		}
+		if p, ok := data["state"]; ok {
+			tmp.State = utils.GetString(p)
+		}
+		if p, ok := data["supportBanAppealState"]; ok {
+			tmp.SupportBanAppealState = utils.GetString(p)
+		}
+		if p, ok := data["phone"]; ok {
+			tmp.Phone = utils.GetString(p)
 		}
 		rsp.List = append(rsp.List, tmp)
 	}
