@@ -106,7 +106,7 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 			if intervalTime <= 0 {
 				intervalTime = 10
 			}
-			tmp.NextTime = time.Now().Unix() + intervalTime
+			tmp.NextTime = time.Now().Unix() + intervalTime*60
 			cache.SetSendMsgTaskList(tmp)
 		}
 	}
