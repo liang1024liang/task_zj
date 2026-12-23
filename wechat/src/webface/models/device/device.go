@@ -121,7 +121,9 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 		where["moduleState"] = req.ModuleState
 	}
 	if req.SupportedActions != "" {
-		where["supportedActions"] = bson.M{"$regex": req.SupportedActions, "$options": "$i"}
+		where["state"] = "background"
+		where["phone"] = bson.M{"$ne": ""}
+		where["supportBanAppealState"] = bson.M{"$in": []string{"UNBANNED", ""}}
 	}
 	if req.WsStatus > 0 {
 		where["ws_status"] = req.WsStatus
