@@ -103,7 +103,8 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 	}
 
 	if isSend {
-		if config.IsClose != 1 && config.Status == 1 {
+		num := cache.GetDeviceSendMsgNum(record.DeviceId)
+		if config.IsClose != 1 && config.Status == 1 && num < config.SendNum {
 			// 继续发送
 			tmp := &cache.SendMsgTaskInfo{}
 			tmp.Uid = record.Uid
