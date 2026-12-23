@@ -159,21 +159,56 @@ func doNewSendMsg(t time.Time, lock string) {
 			accList := device.GetListDeviceInfo(w, -1)
 			for _, deviceInfo := range accList {
 
-				tmp2 := &sendmsg.SendMsgInfo{}
-				tmp2.Id = bson.NewObjectId()
-				tmp2.TaskId = config.TaskId
-				tmp2.DeviceId = deviceInfo.DeviceId
-				tmp2.Status = 2
-				tmp2.SendNum = config.SendNum
-				sendmsg.AddSendMsgInfo(tmp2, uid)
-				//添加执行任务缓存
-				tmp := &cache.SendMsgTaskInfo{}
-				tmp.Uid = uid
-				tmp.TaskId = config.TaskId
-				tmp.DeviceId = deviceInfo.DeviceId
-				tmp.TaskInfoId = tmp2.Id.Hex()
-				tmp.NextTime = time.Now().Unix()
-				cache.SetSendMsgTaskList(tmp)
+				taskConfig := cache.GetSendMsgTaskConfig(uid, deviceInfo.DeviceId)
+				if taskConfig.IsClose == 1 {
+					return
+				}
+
+				if taskConfig.Status == 2 {
+					return
+				}
+
+				num := cache.GetDeviceSendMsgNum(deviceInfo.DeviceId)
+				if num >= config.SendNum {
+					continue
+				}
+
+				msgInfo := sendmsg.GetOneSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": deviceInfo.DeviceId}, uid)
+				if msgInfo.DeviceId != "" {
+					//旧的设备
+					if msgInfo.Status == 2 {
+						continue
+					}
+					err := sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": deviceInfo.DeviceId}, bson.M{"status": int64(2)}, uid)
+					if err != nil {
+						//添加执行任务缓存
+						tmp := &cache.SendMsgTaskInfo{}
+						tmp.Uid = uid
+						tmp.TaskId = config.TaskId
+						tmp.DeviceId = deviceInfo.DeviceId
+						tmp.TaskInfoId = msgInfo.Id.Hex()
+						tmp.NextTime = time.Now().Unix()
+						cache.SetSendMsgTaskList(tmp)
+					}
+
+				} else {
+					//新增设备
+					tmp2 := &sendmsg.SendMsgInfo{}
+					tmp2.Id = bson.NewObjectId()
+					tmp2.TaskId = config.TaskId
+					tmp2.DeviceId = deviceInfo.DeviceId
+					tmp2.Status = 2
+					tmp2.SendNum = config.SendNum
+					sendmsg.AddSendMsgInfo(tmp2, uid)
+					//添加执行任务缓存
+					tmp := &cache.SendMsgTaskInfo{}
+					tmp.Uid = uid
+					tmp.TaskId = config.TaskId
+					tmp.DeviceId = deviceInfo.DeviceId
+					tmp.TaskInfoId = tmp2.Id.Hex()
+					tmp.NextTime = time.Now().Unix()
+					cache.SetSendMsgTaskList(tmp)
+				}
 			}
 		}
 	}
