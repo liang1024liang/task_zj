@@ -105,6 +105,17 @@ func GetSendMsgTaskConfig(uid, taskId string) *SendMsgTaskConfig {
 	return tmp
 }
 
+func GetAllSendMsgTaskConfig(uid string) []*SendMsgTaskConfig {
+	tmpList := []*SendMsgTaskConfig{}
+	allTask := redisDeal.RedisDoHGetAll(redisKeys.GetSendMsgTaskConfig(uid))
+	for _, v := range allTask {
+		tmp := &SendMsgTaskConfig{}
+		jsoniter.UnmarshalFromString(v, &tmp)
+		tmpList = append(tmpList, tmp)
+	}
+	return tmpList
+}
+
 func DelSendMsgTaskConfig(uid, taskId string) {
 	redisDeal.RedisSendHDel(redisKeys.GetSendMsgTaskConfig(uid), taskId)
 }
@@ -242,4 +253,24 @@ func IncSendMsgNum(inc int64) {
 
 func GetSendMsgNum() int64 {
 	return redisDeal.RedisDoHGetInt(redisKeys.GetSendMsgNumKey(), "sendMsg")
+}
+
+// ======================================================================================================================
+// 设备的发送条数
+func IncDeviceSendMsgNum(device string, inc int64) {
+	redisDeal.RedisSendHincrby(redisKeys.GetDeviceSendMsgNumKey(), device, inc, 8*60*60)
+}
+
+func GetDeviceSendMsgNum(device string) int64 {
+	return redisDeal.RedisDoHGetInt(redisKeys.GetDeviceSendMsgNumKey(), device)
+}
+
+// ======================================================================================================================
+// 任务的发送条数
+func IncTaskSendMsgNum(taskId string, inc int64) {
+	redisDeal.RedisSendHincrby(redisKeys.GetTaskSendMsgNumKey(), taskId, inc, 8*60*60)
+}
+
+func GetTaskSendMsgNum(taskId string) int64 {
+	return redisDeal.RedisDoHGetInt(redisKeys.GetTaskSendMsgNumKey(), taskId)
 }

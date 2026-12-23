@@ -49,9 +49,10 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 
 	uid := this.Sess.Uid
 	w := bson.M{}
-	w["group_id"] = req.GroupId
 	w["creator"] = uid
-	w["supportedActions"] = bson.M{"$regex": "send_message", "$options": "$i"}
+	w["state"] = "background"
+	w["phone"] = bson.M{"$ne": ""}
+	w["supportBanAppealState"] = bson.M{"$in": []string{"UNBANNED", ""}}
 	accList := device.GetListDeviceInfo(w, -1)
 	if len(accList) <= 0 {
 		return goError.NoAccountErr
@@ -76,8 +77,10 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 	cacheTmp.TaskId = taskId
 	cacheTmp.DataPackId = req.DataPackId
 	cacheTmp.SendNum = req.SendNum
+	cacheTmp.SendSumNum = req.SendNum * tmp1.AccountNum
 	cacheTmp.IntervalTime = req.IntervalTime
 	cacheTmp.Uid = uid
+	cacheTmp.Status = 1
 	for _, material := range req.MaterialList {
 		ma := cache.Material{
 			MaterialId: material.MaterialId,

@@ -30,6 +30,23 @@ func TaskRun() {
 		}
 	}()
 
+	go func() {
+		//群发任务-慢打
+		time.Sleep(2 * time.Second)
+		var ticker = time.NewTicker(10 * time.Minute)
+		for {
+			select {
+			case t := <-ticker.C:
+				val := GetStaticData("doNewSendMsg")
+				if val != "" {
+					//正在执行
+					continue
+				}
+				go doNewSendMsg(t, "doNewSendMsg")
+			}
+		}
+	}()
+
 	//检查任务是否完成
 	go func() {
 		time.Sleep(2 * time.Second)
@@ -52,6 +69,10 @@ func doSendMsg(t time.Time, lock string) {
 	for _, taskInfo := range allTask {
 		config := cache.GetSendMsgTaskConfig(taskInfo.Uid, taskInfo.TaskId)
 		if config.IsClose == 1 {
+			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
+			continue
+		}
+		if config.Status == 2 {
 			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 			continue
 		}
@@ -80,8 +101,11 @@ func doSendMsg(t time.Time, lock string) {
 		if target == "" {
 			target = cache.SpopDataPackList(taskInfo.Uid, config.DataPackId)
 			if target == "" {
-				if taskInfo.TaskInfoId != "" {
-					sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(4), "reason": "粉丝数据不足"}, taskInfo.Uid)
+				if taskInfo.TaskId != "" {
+					config.Status = 2
+					cache.SetSendMsgTaskConfig(taskInfo.Uid, taskInfo.TaskId, config)
+					sendmsg.UpSendMsgInfo(bson.M{"task_id": bson.ObjectIdHex(taskInfo.TaskId), "status": int64(2)}, bson.M{"status": int64(4), "reason": "粉丝数据不足"}, taskInfo.Uid)
+					sendmsg.UpSendMsgTask(bson.M{"task_id": bson.ObjectIdHex(taskInfo.TaskId)}, bson.M{"status": int64(4), "reason": "粉丝数据不足"}, taskInfo.Uid)
 					cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 					continue
 				}
@@ -105,6 +129,52 @@ func doSendMsg(t time.Time, lock string) {
 			event.AddSendmsgTask(event.TaskTypeUserSendMsg, taskInfo.DeviceId, e)
 			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 			cache.IncSendMsgNum(1)
+		}
+	}
+}
+
+// 群发任务-新增账号处理
+func doNewSendMsg(t time.Time, lock string) {
+	defer DelStaticData(lock)
+	SetStaticData(lock, lock)
+	userList := admin.GetListAdminUser(bson.M{}, -1)
+	for _, user := range userList {
+		uid := user.Id.Hex()
+		configList := cache.GetAllSendMsgTaskConfig(uid)
+		for _, config := range configList {
+			if config.Uid == "" {
+				continue
+			}
+			if config.IsClose == 1 {
+				continue
+			}
+			if config.Status == 2 {
+				continue
+			}
+			w := bson.M{}
+			w["creator"] = uid
+			w["state"] = "background"
+			w["phone"] = bson.M{"$ne": ""}
+			w["supportBanAppealState"] = bson.M{"$in": []string{"UNBANNED", ""}}
+			accList := device.GetListDeviceInfo(w, -1)
+			for _, deviceInfo := range accList {
+
+				tmp2 := &sendmsg.SendMsgInfo{}
+				tmp2.Id = bson.NewObjectId()
+				tmp2.TaskId = config.TaskId
+				tmp2.DeviceId = deviceInfo.DeviceId
+				tmp2.Status = 2
+				tmp2.SendNum = config.SendNum
+				sendmsg.AddSendMsgInfo(tmp2, uid)
+				//添加执行任务缓存
+				tmp := &cache.SendMsgTaskInfo{}
+				tmp.Uid = uid
+				tmp.TaskId = config.TaskId
+				tmp.DeviceId = deviceInfo.DeviceId
+				tmp.TaskInfoId = tmp2.Id.Hex()
+				tmp.NextTime = time.Now().Unix()
+				cache.SetSendMsgTaskList(tmp)
+			}
 		}
 	}
 }

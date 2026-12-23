@@ -7,7 +7,6 @@ import (
 	"github.com/astaxie/beego/logs"
 	"gopkg.in/mgo.v2/bson"
 	"natsRpc"
-	"selfComm/db/device"
 	"selfComm/db/sendmsg"
 	"selfComm/wxComm/cache"
 	"time"
@@ -38,14 +37,8 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		record.Status = 2
 		//把数据还回去
 		if record.DataPackId != "" {
-			cache.SaddDataPackListErr(record.Uid, record.DataPackId, record.Target)
+			cache.SaddDataPackList(record.Uid, record.DataPackId, record.Target)
 		}
-
-		//ws为封号
-		if req.Status == 0 && req.Code == "ok" {
-			device.UpDeviceInfo(bson.M{"deviceId": record.DeviceId}, bson.M{"ws_status": 2, "ws_time": time.Now().Unix()})
-		}
-
 	}
 
 	//发送结果已完成
@@ -53,6 +46,11 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		record.MsgStatus = 1
 		record.Status = 3
 		if record.IsArrived != 2 {
+
+			//添加设备发送条数
+			cache.IncDeviceSendMsgNum(record.DeviceId, 1)
+			cache.IncTaskSendMsgNum(record.TaskId, 1)
+
 			cache.IncSendMsgNum(-1)
 			cache.IncSendMsgTaskCount(cache.SuccessNum, record.TaskId, 1)
 			count := cache.IncSendMsgTaskInfoCount(cache.SuccessNum, record.TaskId, record.DeviceId, 1)
@@ -71,6 +69,9 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		cache.IncSendMsgTaskCount(cache.ArrivedNum, record.TaskId, 1)
 		cache.IncSendMsgTaskInfoCount(cache.ArrivedNum, record.TaskId, record.DeviceId, 1)
 		if record.Status != 3 {
+			//添加设备发送条数
+			cache.IncDeviceSendMsgNum(record.DeviceId, 1)
+			cache.IncTaskSendMsgNum(record.TaskId, 1)
 			cache.IncSendMsgNum(-1)
 			record.Status = 3
 			cache.IncSendMsgTaskCount(cache.SuccessNum, record.TaskId, 1)
@@ -87,15 +88,22 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		cache.IncSendMsgNum(-1)
 		record.Status = 4
 		if record.DataPackId != "" {
-			cache.SaddDataPackListErr(record.Uid, record.DataPackId, record.Target)
+			cache.SaddDataPackList(record.Uid, record.DataPackId, record.Target)
 		}
 		isSend = true
 	}
 	cache.SetSendMsgRecord(record)
 
+	config := cache.GetSendMsgTaskConfig(record.Uid, record.TaskId)
+	if cache.GetTaskSendMsgNum(record.TaskId) >= config.SendSumNum {
+		config.Status = 2
+		sendmsg.UpSendMsgInfo(bson.M{"task_id": record.TaskId, "status": int64(2)}, bson.M{"status": int64(5), "reason": ""}, record.Uid)
+		sendmsg.UpSendMsgTask(bson.M{"_id": bson.ObjectIdHex(record.TaskId), "status": int64(2)}, bson.M{"status": int64(5), "reason": ""}, record.Uid)
+		return natsRpc.ESMR_SUCCEED
+	}
+
 	if isSend {
-		config := cache.GetSendMsgTaskConfig(record.Uid, record.TaskId)
-		if config.IsClose != 1 {
+		if config.IsClose != 1 && config.Status == 1 {
 			// 继续发送
 			tmp := &cache.SendMsgTaskInfo{}
 			tmp.Uid = record.Uid

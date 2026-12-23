@@ -13,9 +13,11 @@ type SendMsgTaskConfig struct {
 	TaskId       string     `json:"task_id"`
 	DataPackId   string     `json:"data_pack_id"`  //数据包id
 	SendNum      int64      `json:"send_num"`      //账号每群发条数
+	SendSumNum   int64      `json:"send_sum_num"`  //发送的总条数
 	IntervalTime int64      `json:"interval_time"` //间隔时间
 	MaterialList []Material `json:"material_list"` //素材列表
 	IsClose      int64      `json:"is_close"`      //是否关闭 0 - 否  1 - 是
+	Status       int64      `json:"status"`        //任务状态 1-执行中 2-完成
 }
 
 type SendMsgPostTaskInfo struct {

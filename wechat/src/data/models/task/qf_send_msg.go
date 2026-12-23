@@ -42,7 +42,7 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 			//把数据还回去
 			if record.DataPackId != "" {
 				target := req.Target
-				cache.SaddDataPackListErr(req.Uid, record.DataPackId, target)
+				cache.SaddDataPackList(req.Uid, record.DataPackId, target)
 			}
 		}
 		cache.SetSendMsgRecord(record)
