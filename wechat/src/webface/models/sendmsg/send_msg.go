@@ -53,6 +53,9 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 	w["state"] = "background"
 	w["phone"] = bson.M{"$ne": ""}
 	w["supportBanAppealState"] = bson.M{"$in": []string{"UNBANNED", ""}}
+	if req.GroupId != "" {
+		w["group_id"] = req.GroupId
+	}
 	accList := device.GetListDeviceInfo(w, -1)
 	if len(accList) <= 0 {
 		return goError.NoAccountErr
@@ -76,6 +79,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 	taskId := tmp1.Id.Hex()
 	cacheTmp.TaskId = taskId
 	cacheTmp.DataPackId = req.DataPackId
+	cacheTmp.GroupId = req.GroupId
 	cacheTmp.SendNum = req.SendNum
 	cacheTmp.SendSumNum = req.SendNum * tmp1.AccountNum
 	cacheTmp.IntervalTime = req.IntervalTime

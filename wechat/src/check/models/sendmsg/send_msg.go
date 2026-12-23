@@ -156,16 +156,19 @@ func doNewSendMsg(t time.Time, lock string) {
 			w["state"] = "background"
 			w["phone"] = bson.M{"$ne": ""}
 			w["supportBanAppealState"] = bson.M{"$in": []string{"UNBANNED", ""}}
+			if config.GroupId != "" {
+				w["groupId"] = config.GroupId
+			}
 			accList := device.GetListDeviceInfo(w, -1)
 			for _, deviceInfo := range accList {
 
-				taskConfig := cache.GetSendMsgTaskConfig(uid, deviceInfo.DeviceId)
+				taskConfig := cache.GetSendMsgTaskConfig(uid, config.TaskId)
 				if taskConfig.IsClose == 1 {
-					return
+					break
 				}
 
 				if taskConfig.Status == 2 {
-					return
+					break
 				}
 
 				num := cache.GetDeviceSendMsgNum(deviceInfo.DeviceId)
@@ -176,7 +179,7 @@ func doNewSendMsg(t time.Time, lock string) {
 				msgInfo := sendmsg.GetOneSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": deviceInfo.DeviceId}, uid)
 				if msgInfo.DeviceId != "" {
 					//旧的设备
-					if msgInfo.Status == 2 {
+					if msgInfo.Status == 2 || msgInfo.Status == 3 || msgInfo.Status == 5 {
 						continue
 					}
 					err := sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": deviceInfo.DeviceId}, bson.M{"status": int64(2)}, uid)

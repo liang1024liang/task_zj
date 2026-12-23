@@ -12,6 +12,7 @@ type SendMsgTaskConfig struct {
 	Uid          string     `json:"uid"`
 	TaskId       string     `json:"task_id"`
 	DataPackId   string     `json:"data_pack_id"`  //数据包id
+	GroupId      string     `json:"group_id"`      //分组id
 	SendNum      int64      `json:"send_num"`      //账号每群发条数
 	SendSumNum   int64      `json:"send_sum_num"`  //发送的总条数
 	IntervalTime int64      `json:"interval_time"` //间隔时间
