@@ -52,7 +52,6 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 				tmp.State = item.State
 				tmp.SupportBanAppealState = item.SupportBanAppealState
 				tmp.Phone = item.Phone
-				tmp.WsStatus = 1
 				tmp.GroupId = group.Id.Hex()
 				device.AddDeviceInfo(tmp, uid)
 			} else {

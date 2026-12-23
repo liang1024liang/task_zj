@@ -26,22 +26,6 @@ func TaskRun() {
 			}
 		}
 	}()
-
-	go func() {
-		time.Sleep(2 * time.Second)
-		var ticker = time.NewTicker(1 * time.Hour)
-		for {
-			select {
-			case t := <-ticker.C:
-				val := GetStaticData("resetWsStatus")
-				if val != "" {
-					//正在执行
-					continue
-				}
-				go resetWsStatus(t, "resetWsStatus")
-			}
-		}
-	}()
 }
 
 // 群发任务-默认模式
@@ -97,7 +81,6 @@ func GetAllDeviceList() {
 						tmp.State = deviceInfo.State
 						tmp.SupportBanAppealState = deviceInfo.SupportBanAppealState
 						tmp.Phone = deviceInfo.Phone
-						tmp.WsStatus = 1
 						tmp.GroupId = group.Id.Hex()
 						device.AddDeviceInfo(tmp, uid)
 					} else {
@@ -131,15 +114,5 @@ func GetAllDeviceList() {
 			}
 			page++
 		}
-	}
-
-}
-
-func resetWsStatus(t time.Time, lock string) {
-	defer DelStaticData(lock)
-	SetStaticData(lock, lock)
-	deviceInfoList := device.GetListDeviceInfo(bson.M{"ws_status": 2, "ws_time": bson.M{"$lt": time.Now().Unix() - 60*60*24}}, -1)
-	for _, deviceInfo := range deviceInfoList {
-		device.UpDeviceInfo(bson.M{"_id": deviceInfo.Id}, bson.M{"ws_status": 1, "ws_time": 0})
 	}
 }

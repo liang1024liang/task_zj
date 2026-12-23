@@ -198,12 +198,6 @@ func (this *DeviceServer) GetDeviceInfoList(req *info.GetDeviceInfoListReq, rsp 
 		if p, ok := data["disconnectedAtMs"]; ok {
 			tmp.DisconnectedAtMs = utils.GetInt64(p)
 		}
-		if p, ok := data["ws_status"]; ok {
-			tmp.WsStatus = utils.GetInt64(p)
-		}
-		if p, ok := data["state"]; ok {
-			tmp.State = utils.GetString(p)
-		}
 		if p, ok := data["state"]; ok {
 			tmp.State = utils.GetString(p)
 		}
@@ -240,7 +234,7 @@ func (this *DeviceServer) GetDevicesInfo(req *info.NullReq, rsp *info.GetDevices
 	rsp.DeviceNum = deviceCount
 	onlineCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "onlineState": "online"})
 	rsp.OnlineNum = onlineCount
-	LeastCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "supportedActions": bson.M{"$regex": "send_message", "$options": "$i"}})
+	LeastCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "state": "background", "phone": bson.M{"$ne": ""}, "supportBanAppealState": bson.M{"$in": []string{"UNBANNED", ""}}})
 	rsp.LeastNum = LeastCount
 	offlineCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "onlineState": "offline"})
 	rsp.OfflineNum = offlineCount
@@ -251,7 +245,7 @@ func (this *DeviceServer) GetDevicesInfo(req *info.NullReq, rsp *info.GetDevices
 	rsp.TodayDeviceNum = todayDeviceCount
 	todayOnlineCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "onlineState": "online", "itime": bson.M{"$gte": begin}})
 	rsp.TodayOnlineNum = todayOnlineCount
-	todayLeastCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "supportedActions": bson.M{"$regex": "send_message", "$options": "$i"}, "itime": bson.M{"$gte": begin}})
+	todayLeastCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "state": "background", "phone": bson.M{"$ne": ""}, "supportBanAppealState": bson.M{"$in": []string{"UNBANNED", ""}}, "itime": bson.M{"$gte": begin}})
 	rsp.TodayLeastNum = todayLeastCount
 	todayOfflineCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "onlineState": "offline", "itime": bson.M{"$gte": begin}})
 	rsp.TodayOfflineNum = todayOfflineCount

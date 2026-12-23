@@ -60,7 +60,6 @@ type GetDeviceInfoListInfo struct {
 	ModuleState           string      `json:"moduleState"`           //模块状态`ready`（宿主模块会话已连接且能力就绪，可接收指令）、`offline`（宿主模块进程未运行或未就绪）
 	SupportedActions      string      `json:"supportedActions"`      //支持的操作
 	DisconnectedAtMs      int64       `json:"disconnectedAtMs"`      //最近一次掉线时间
-	WsStatus              int64       `json:"ws_status"`             //ws状态：0-全部， 1-正常，2-封号
 	ModuleId              string      `json:"moduleId"`              //模块id mod_com.whatsapp(ws个人),mod_com.whatsapp.w4b(ws商业)
 	State                 string      `json:"state"`                 //当前app前后台运行状态 foreground 前台 background 后台 "" 模块离线、未上报能力或终端仍运行 `< 1.0.41` 旧版模块
 	SupportBanAppealState string      `json:"supportBanAppealState"` //WhatsApp 账号实时封号/申诉状态 UNBANNED 正常 IN_REVIEW 申诉审核中 PERMANENT_BAN 永久封禁等 "" 未登录、宿主配置键不存在、模块离线或 `< 1.0.41` 旧版模块未上报

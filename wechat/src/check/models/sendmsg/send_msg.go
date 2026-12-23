@@ -55,6 +55,7 @@ func doSendMsg(t time.Time, lock string) {
 			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 			continue
 		}
+
 		if taskInfo.NextTime > time.Now().Unix() {
 			continue
 		}
