@@ -76,10 +76,15 @@ type SortGroupReq struct {
 }
 
 type GetDevicesInfoRsp struct {
-	DeviceNum       int64 `json:"device_num"`        //设备数
-	OnlineNum       int64 `json:"online_num"`        //在线数
-	LeastNum        int64 `json:"least_num"`         //可用数
-	OfflineNum      int64 `json:"offline_num"`       //离线数
+	DeviceNum   int64 `json:"device_num"`    //设备数
+	OnlineNum   int64 `json:"online_num"`    //在线数
+	LeastNum    int64 `json:"least_num"`     //可用数
+	OfflineNum  int64 `json:"offline_num"`   //离线数
+	UnbannedNum int64 `json:"unbanned_num"`  //已解封恢复
+	InReviewNum int64 `json:"in_review_num"` //申请解封中
+	BannedNum   int64 `json:"banned_num"`    //已封号
+	NoLoginNum  int64 `json:"no_login_num"`  //未登录空号
+
 	TodayDeviceNum  int64 `json:"today_device_num"`  //当日设备数
 	TodayOnlineNum  int64 `json:"today_online_num"`  //当日在线数
 	TodayLeastNum   int64 `json:"today_least_num"`   //当日可用数

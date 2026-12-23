@@ -241,6 +241,17 @@ func (this *DeviceServer) GetDevicesInfo(req *info.NullReq, rsp *info.GetDevices
 	offlineCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "onlineState": "offline"})
 	rsp.OfflineNum = offlineCount
 
+	unbannedCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "supportBanAppealState": "UNBANNED"})
+	rsp.UnbannedNum = unbannedCount
+
+	inReviewCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "supportBanAppealState": "IN_REVIEW"})
+	rsp.InReviewNum = inReviewCount
+
+	bannedCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "supportBanAppealState": "BANNED"})
+	rsp.BannedNum = bannedCount
+	noLoginCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "onlineState": "online", "phone": ""})
+	rsp.NoLoginNum = noLoginCount
+
 	begin := utils.GetTimeBegin(time.Now().Unix())
 
 	todayDeviceCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "itime": bson.M{"$gte": begin}})

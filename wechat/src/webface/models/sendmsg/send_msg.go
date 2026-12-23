@@ -283,7 +283,13 @@ func (this *SendMsgServer) GetSendMsgGroup(req *info.NullReq, rsp *info.GetSendM
 	for _, group := range groupList {
 		tmp := &info.GetSendMsgGroupListInfo{}
 		count := device.GetCountDeviceInfo(bson.M{"group_id": group.Id.Hex()})
-		tmp.OnlineNum = device.GetCountDeviceInfo(bson.M{"group_id": group.Id.Hex(), "supportedActions": bson.M{"$regex": "send_message", "$options": "$i"}})
+		where := bson.M{}
+		where["group_id"] = group.Id.Hex()
+		where["creator"] = uid
+		where["state"] = "background"
+		where["phone"] = bson.M{"$ne": ""}
+		where["supportBanAppealState"] = bson.M{"$in": []string{"UNBANNED", ""}}
+		tmp.OnlineNum = device.GetCountDeviceInfo(where)
 		if tmp.OnlineNum <= 0 {
 			continue
 		}

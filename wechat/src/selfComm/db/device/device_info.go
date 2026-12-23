@@ -20,7 +20,7 @@ type DeviceInfo struct {
 	CountryCode           string        `json:"countryCode" bson:"countryCode"`                     //国家代码
 	CountryName           string        `json:"countryName" bson:"countryName"`                     //国家
 	State                 string        `json:"state" bson:"state"`                                 //当前app前后台运行状态 foreground 前台 background 后台 "" 模块离线、未上报能力或终端仍运行 `< 1.0.41` 旧版模块
-	SupportBanAppealState string        `json:"supportBanAppealState" bson:"supportBanAppealState"` //WhatsApp 账号实时封号/申诉状态 UNBANNED 正常 IN_REVIEW 申诉审核中 PERMANENT_BAN 永久封禁等 "" 未登录、宿主配置键不存在、模块离线或 `< 1.0.41` 旧版模块未上报
+	SupportBanAppealState string        `json:"supportBanAppealState" bson:"supportBanAppealState"` //WhatsApp 账号实时封号/申诉状态 UNBANNED 正常 IN_REVIEW 申诉审核中 PERMANENT_BAN 永久封禁 BANNED 已封号 等 "" 未登录、宿主配置键不存在、模块离线或 `< 1.0.41` 旧版模块未上报
 	Phone                 string        `json:"phone" bson:"phone"`                                 //WhatsApp 账号
 	DeviceModel           string        `json:"deviceModel" bson:"deviceModel"`                     //设备型号
 	ScreenState           string        `json:"screenState" bson:"screenState"`                     //屏幕状态 `screen_off`（息屏） / `screen_on`（亮屏）
