@@ -66,22 +66,12 @@ func doSendMsg(t time.Time, lock string) {
 
 		info := device.GetOneDeviceInfo(bson.M{"deviceId": taskInfo.DeviceId})
 		isSendMsg := false
-		if info.ModuleVersion >= "1.0.41" && info.Phone != "" && (info.SupportBanAppealState == "" || info.SupportBanAppealState == "UNBANNED") {
+		if info.State == "background" && info.Phone != "" && (info.SupportBanAppealState == "" || info.SupportBanAppealState == "UNBANNED") {
 			isSendMsg = true
 		} else {
-			if info.ModuleVersion < "1.0.41" && info.ScreenState == "screen_on" {
-				if taskInfo.TaskInfoId != "" {
-					sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(4), "reason": "设备亮屏，不允许发送"}, taskInfo.Uid)
-					cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
-					continue
-				}
-			} else if info.ModuleVersion < "1.0.41" && info.ScreenState == "screen_off" {
-				isSendMsg = true
-			} else {
-				sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(4), "reason": "该设备，暂不支持发送"}, taskInfo.Uid)
-				cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
-				continue
-			}
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(4), "reason": info.State + "|" + info.SupportBanAppealState + "|" + info.Phone}, taskInfo.Uid)
+			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
+			continue
 		}
 
 		//连续取两次数据都为空，直接更新任务失败
