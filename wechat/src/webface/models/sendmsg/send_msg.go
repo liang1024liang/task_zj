@@ -314,6 +314,7 @@ func (this *SendMsgServer) DoBatchDelSendMsgTask(req *info.DoBatchDelSendMsgTask
 		if err == nil {
 			taskInfo := cache.GetSendMsgTaskConfig(uid, id)
 			taskInfo.IsClose = 1
+			taskInfo.Status = 2
 			cache.SetSendMsgTaskConfig(uid, id, taskInfo)
 			cache.DelSendMsgRecordInfo(id)
 			sendmsg.DelSendMsgInfo(bson.M{"task_id": id}, uid)
@@ -337,6 +338,7 @@ func (this *SendMsgServer) DoBatchCloseSendMsgTask(req *info.DoBatchCloseSendMsg
 	for _, id := range req.Ids {
 		taskInfo := cache.GetSendMsgTaskConfig(uid, id)
 		taskInfo.IsClose = 1
+		taskInfo.Status = 2
 		cache.SetSendMsgTaskConfig(uid, id, taskInfo)
 		//任务结束
 		num := sendmsg.UpNumSendMsgTask(bson.M{"_id": bson.ObjectIdHex(id)}, bson.M{"status": int64(3), "reason": "任务关闭"}, uid)
