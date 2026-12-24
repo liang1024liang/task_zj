@@ -181,8 +181,13 @@ func (this *SendMsgServer) GetSendMsgTaskList(req *info.GetSendMsgTaskListReq, r
 		}
 		if p, ok := data["group_id"]; ok {
 			if utils.GetString(p) != "" {
-				group := device.GetByIdDeviceGroup(utils.GetString(p))
-				tmp.GroupName = group.Name
+				if utils.GetString(p) == "all" {
+					tmp.GroupName = "全部"
+				} else {
+					group := device.GetByIdDeviceGroup(utils.GetString(p))
+					tmp.GroupName = group.Name
+				}
+
 			}
 		}
 
