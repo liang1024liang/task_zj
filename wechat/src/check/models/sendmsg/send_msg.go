@@ -156,8 +156,8 @@ func doNewSendMsg(t time.Time, lock string) {
 			w["state"] = "background"
 			w["phone"] = bson.M{"$ne": ""}
 			w["supportBanAppealState"] = bson.M{"$in": []string{"UNBANNED", ""}}
-			if config.GroupId != "" {
-				w["groupId"] = config.GroupId
+			if config.GroupId != "" && config.GroupId != "all" {
+				w["group_id"] = config.GroupId
 			}
 			accList := device.GetListDeviceInfo(w, -1)
 			for _, deviceInfo := range accList {

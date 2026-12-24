@@ -53,7 +53,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 	w["state"] = "background"
 	w["phone"] = bson.M{"$ne": ""}
 	w["supportBanAppealState"] = bson.M{"$in": []string{"UNBANNED", ""}}
-	if req.GroupId != "" {
+	if req.GroupId != "" && req.GroupId != "all" {
 		w["group_id"] = req.GroupId
 	}
 	accList := device.GetListDeviceInfo(w, -1)
@@ -283,7 +283,18 @@ func (this *SendMsgServer) GetSendMsgInfoList(req *info.GetSendMsgInfoListReq, r
 func (this *SendMsgServer) GetSendMsgGroup(req *info.NullReq, rsp *info.GetSendMsgGroupRsp) *goError.ErrRsp {
 	uid := this.Sess.Uid
 	groupList := device.GetListDeviceGroup(bson.M{"creator": uid}, -1)
-	total := int64(0)
+	allTmp := &info.GetSendMsgGroupListInfo{}
+	allTmp.GroupId = "all"
+	allTmp.Name = "全部"
+	allCount := device.GetCountDeviceInfo(bson.M{})
+	allTmp.Count = allCount
+	allWhere := bson.M{}
+	allWhere["creator"] = uid
+	allWhere["state"] = "background"
+	allWhere["phone"] = bson.M{"$ne": ""}
+	allWhere["supportBanAppealState"] = bson.M{"$in": []string{"UNBANNED", ""}}
+	allTmp.OnlineNum = device.GetCountDeviceInfo(allWhere)
+	rsp.List = append(rsp.List, allTmp)
 	for _, group := range groupList {
 		tmp := &info.GetSendMsgGroupListInfo{}
 		count := device.GetCountDeviceInfo(bson.M{"group_id": group.Id.Hex()})
@@ -301,7 +312,6 @@ func (this *SendMsgServer) GetSendMsgGroup(req *info.NullReq, rsp *info.GetSendM
 		tmp.GroupId = group.Id.Hex()
 		tmp.Name = group.Name
 		rsp.List = append(rsp.List, tmp)
-		total += tmp.OnlineNum
 	}
 	return nil
 }
