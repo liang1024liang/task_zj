@@ -13,6 +13,7 @@ import (
 	"io/ioutil"
 	"os"
 	"selfComm/db/admin"
+	"selfComm/db/dataPack"
 	"selfComm/db/device"
 	"selfComm/db/sendmsg"
 	"selfComm/wxComm"
@@ -174,10 +175,12 @@ func (this *SendMsgServer) GetSendMsgTaskList(req *info.GetSendMsgTaskListReq, r
 			tmp.MaterialList = materialList
 		}
 
-		/*if p, ok := data["data_pack_id"]; ok {
-			pack := dataPack.GetByIdDataPack(utils.GetString(p), uid)
-			tmp.DataPackName = pack.Name
-		}*/
+		if p, ok := data["data_pack_id"]; ok {
+			if utils.GetString(p) != "" {
+				pack := dataPack.GetByIdDataPack(utils.GetString(p), uid)
+				tmp.DataPackName = pack.Name
+			}
+		}
 		if p, ok := data["group_id"]; ok {
 			if utils.GetString(p) != "" {
 				if utils.GetString(p) == "all" {
