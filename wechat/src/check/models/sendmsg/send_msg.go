@@ -228,9 +228,12 @@ func checkTask(t time.Time) {
 			isSetSendMsg = false
 		}
 		for _, sendTask := range sendTaskList {
-			count := sendmsg.GetCountSendMsgInfo(bson.M{"task_id": sendTask.Id.Hex(), "status": int64(2)}, uid)
-			if count == 0 {
+			config := cache.GetSendMsgTaskConfig(uid, sendTask.Id.Hex())
+			if time.Now().Unix() >= sendTask.Itime+config.SendNum*config.IntervalTime*60+30*60 {
+				config.Status = 2
+				cache.SetSendMsgTaskConfig(uid, sendTask.Id.Hex(), config)
 				sendmsg.UpSendMsgTask(bson.M{"_id": sendTask.Id}, bson.M{"status": int64(5)}, uid)
+				sendmsg.UpSendMsgInfo(bson.M{"task_id": sendTask.Id.Hex(), "status": int64(2)}, bson.M{"status": int64(5)}, uid)
 			}
 		}
 	}
