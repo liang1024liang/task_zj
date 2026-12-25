@@ -53,6 +53,9 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 		logs.Info("发送成功，", req.DeviceId)
 		config := cache.GetSendMsgTaskConfig(req.Uid, req.SendMsgTaskId)
 		num := cache.GetDeviceSendMsgNum(req.DeviceId, req.PhoneId)
+		if num >= config.SendNum {
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的今日发送条数已满"}, req.Uid)
+		}
 		if config.IsClose != 1 && config.Status == 1 && num < config.SendNum {
 			// 继续发送
 			tmp := &cache.SendMsgTaskInfo{}

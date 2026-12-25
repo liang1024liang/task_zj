@@ -106,15 +106,16 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 
 					num := cache.GetDeviceSendMsgNum(item.DeviceID, item.Phone)
 					if num >= config.SendNum {
+						sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, bson.M{"status": int64(5), "reason": "此账号的今日发送条数已满"}, uid)
 						continue
 					}
+
 					if taskConfig.GroupId != "all" {
 						deviceInfo := device.GetOneDeviceInfo(bson.M{"deviceId": item.DeviceID, "phone": item.Phone})
 						if deviceInfo.GroupId != taskConfig.GroupId {
 							continue
 						}
 					}
-
 					msgInfo := sendmsg.GetOneSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, uid)
 					toString, _ := jsoniter.MarshalToString(msgInfo)
 					logs.Info("msgInfo", toString)
