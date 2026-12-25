@@ -56,6 +56,7 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 		num := cache.GetDeviceSendMsgNum(req.DeviceId, req.PhoneId)
 		logs.Info("发送成功条数，", num)
 		if num >= config.SendNum {
+			fmt.Println("发送成功是更新的数据库 此账号的今日发送条数已满  ")
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的今日发送条数已满"}, req.Uid)
 		}
 		fmt.Println(jsoniter.MarshalToString(config))

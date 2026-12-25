@@ -5,6 +5,7 @@ import (
 	"comm/comm"
 	"comm/event"
 	"comm/goError"
+	"fmt"
 	"github.com/astaxie/beego/logs"
 	jsoniter "github.com/json-iterator/go"
 	"gopkg.in/mgo.v2/bson"
@@ -106,6 +107,7 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 
 					num := cache.GetDeviceSendMsgNum(item.DeviceID, item.Phone)
 					if num >= config.SendNum {
+						fmt.Println("api这个上线，发送成功是更新的数据库 此账号的今日发送条数已满  ")
 						sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, bson.M{"status": int64(5), "reason": "此账号的今日发送条数已满"}, uid)
 						continue
 					}
