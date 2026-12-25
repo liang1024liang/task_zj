@@ -51,7 +51,7 @@ func doSendMsg(t time.Time, lock string) {
 			continue
 		}
 
-		info := device.GetOneDeviceInfo(bson.M{"deviceId": taskInfo.DeviceId})
+		info := device.GetOneDeviceInfo(bson.M{"deviceId": taskInfo.DeviceId, "phone": taskInfo.Phone})
 		isSendMsg := false
 		if info.State == "background" && info.Phone != "" && (info.SupportBanAppealState == "" || info.SupportBanAppealState == "UNBANNED") {
 			isSendMsg = true

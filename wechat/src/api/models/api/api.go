@@ -108,13 +108,13 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 						continue
 					}
 
-					msgInfo := sendmsg.GetOneSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID}, uid)
+					msgInfo := sendmsg.GetOneSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, uid)
 					if msgInfo.DeviceId != "" {
 						//旧的设备
 						if msgInfo.Status == 2 || msgInfo.Status == 3 || msgInfo.Status == 5 {
 							continue
 						}
-						err := sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID}, bson.M{"status": int64(2)}, uid)
+						err := sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, bson.M{"status": int64(2)}, uid)
 						if err != nil {
 							//添加执行任务缓存
 							tmp := &cache.SendMsgTaskInfo{}
