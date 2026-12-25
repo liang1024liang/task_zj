@@ -36,6 +36,9 @@ func (this *SendMsgServer) getUid() string {
 // 群发任务-添加
 func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info.NullRsp) *goError.ErrRsp {
 	uid := this.Sess.Uid
+	if req.Name == "" {
+		return nil
+	}
 	w := bson.M{}
 	w["creator"] = uid
 	w["state"] = "background"
@@ -63,7 +66,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 	tmp1.MaterialListStr = toString
 	sendmsg.AddSendMsgTask(tmp1, uid)
 
-	/*cacheTmp := &cache.SendMsgTaskConfig{}
+	cacheTmp := &cache.SendMsgTaskConfig{}
 	taskId := tmp1.Id.Hex()
 	cacheTmp.TaskId = taskId
 	cacheTmp.DataPackId = req.DataPackId
@@ -102,7 +105,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 		tmp.TaskInfoId = tmp2.Id.Hex()
 		tmp.NextTime = time.Now().Unix()
 		cache.SetSendMsgTaskList(tmp)
-	}*/
+	}
 
 	return nil
 }
