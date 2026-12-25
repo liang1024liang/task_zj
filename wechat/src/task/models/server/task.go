@@ -53,10 +53,11 @@ func doMessageTaskResult(t time.Time) {
 func doSendmsg(t time.Time) {
 	key := redisKeys.GetAllTaskSendmsgList()
 	lkey := redisDeal.RedisDoLLen(key)
-	logs.Info("私发任务数量：", lkey)
+
 	if lkey == 0 { //没有任务
 		return
 	}
+	logs.Info("私发任务数量：", lkey)
 	num := 10
 	for i := 0; i < num; i++ {
 		time.Sleep(4 * time.Millisecond)
