@@ -67,6 +67,7 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 			tmp.Uid = req.Uid
 			tmp.TaskId = req.SendMsgTaskId
 			tmp.DeviceId = req.DeviceId
+			tmp.Phone = req.PhoneId
 			tmp.TaskInfoId = req.SendMsgTaskInfoId
 			intervalTime := config.IntervalTime
 			if intervalTime <= 0 {
