@@ -85,6 +85,7 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 	config := cache.GetSendMsgTaskConfig(record.Uid, record.TaskId)
 	if cache.GetTaskSendMsgNum(record.TaskId) >= config.SendSumNum {
 		config.Status = 2
+		cache.SetSendMsgTaskConfig(record.Uid, record.TaskId, config)
 		sendmsg.UpSendMsgInfo(bson.M{"task_id": record.TaskId, "status": int64(2)}, bson.M{"status": int64(5), "reason": ""}, record.Uid)
 		sendmsg.UpSendMsgTask(bson.M{"_id": bson.ObjectIdHex(record.TaskId), "status": int64(2)}, bson.M{"status": int64(5), "reason": ""}, record.Uid)
 		return natsRpc.ESMR_SUCCEED

@@ -34,8 +34,8 @@ func GetDeviceList(modId string, page int64) (*GetDeviceListRsp, error) {
 
 //发送真机消息
 func SendMsgDevice(req *SendMsgDeviceReq) (*SendMsgDeviceRsp, error) {
-	/*reqStr, _ := jsoniter.MarshalToString(req)
-	logs.Info("SendMsgDevice req:", reqStr)*/
+	reqStr, _ := jsoniter.MarshalToString(req)
+	logs.Info("SendMsgDevice req:", reqStr)
 	if req.ModuleId == "" {
 		req.ModuleId = "mod_com.whatsapp"
 	}
@@ -52,7 +52,7 @@ func SendMsgDevice(req *SendMsgDeviceReq) (*SendMsgDeviceRsp, error) {
 	})
 	ret := &SendMsgDeviceRsp{}
 	if rsp.Err == nil {
-		//logs.Info("SendMsgDevice rsp:", string(rsp.Body))
+		logs.Info("SendMsgDevice rsp:", string(rsp.Body))
 		jsoniter.UnmarshalFromString(string(rsp.Body), &ret)
 	} else {
 		logs.Error("SendMsgDevice rsp:", rsp.Err.Error())

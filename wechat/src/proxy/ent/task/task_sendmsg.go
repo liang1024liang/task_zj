@@ -26,6 +26,17 @@ func TaskTypeSendMsgEventHandler(msg *natsRpc.NatsMsg) int32 {
 	}
 
 	ret := &info.ResponseResult{}
+
+	config := cache.GetSendMsgTaskConfig(req.Uid, req.SendMsgTaskId)
+	if config.IsClose == 1 {
+		cache.DelSendMsgTaskList(req.SendMsgTaskInfoId)
+		return natsRpc.ESMR_SUCCEED
+	}
+	if config.Status == 2 {
+		cache.DelSendMsgTaskList(req.SendMsgTaskInfoId)
+		return natsRpc.ESMR_SUCCEED
+	}
+
 	//获取素材
 	mList := []cache.Material{}
 	jsoniter.UnmarshalFromString(req.MaterialListStr, &mList)

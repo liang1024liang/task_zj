@@ -5,6 +5,7 @@ import (
 	"comm/comm"
 	"comm/event"
 	"comm/goError"
+	"github.com/astaxie/beego/logs"
 	jsoniter "github.com/json-iterator/go"
 	"gopkg.in/mgo.v2/bson"
 	"selfComm/db/admin"
@@ -160,7 +161,8 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 
 	//消息回调
 	if req.Event == "module.action.receipt.batch" {
-
+		toString, _ := jsoniter.MarshalToString(req)
+		logs.Info("receipt", toString)
 		for _, item := range req.Items {
 			req1 := &event.ReceiveMessagesReq{}
 			req1.RequestId = item.RequestID

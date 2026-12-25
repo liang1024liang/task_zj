@@ -50,6 +50,7 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 
 	//每个账号发送成功之后接着下次执行
 	if req.DeviceId != "" {
+		logs.Info("发送成功，", req.DeviceId)
 		config := cache.GetSendMsgTaskConfig(req.Uid, req.SendMsgTaskId)
 		num := cache.GetDeviceSendMsgNum(req.DeviceId, req.PhoneId)
 		if config.IsClose != 1 && config.Status == 1 && num < config.SendNum {
