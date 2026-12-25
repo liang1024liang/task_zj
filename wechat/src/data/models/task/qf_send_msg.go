@@ -10,6 +10,7 @@ import (
 	"natsRpc"
 	"selfComm/db/sendmsg"
 	"selfComm/wxComm/cache"
+	"time"
 )
 
 // 消息发送
@@ -36,8 +37,7 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 		//失败
 		record := cache.GetSendMsgRecordInfo(req.SendMsgTaskId, req.ClientReqId)
 		if record.Uid != "" {
-			cache.IncSendMsgNum(-1)
-			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(4), "reason": rsp.Message}, record.Uid)
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"reason": rsp.Message}, record.Uid)
 			record.Status = 2
 			//把数据还回去
 			if record.DataPackId != "" {
@@ -47,5 +47,26 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 		}
 		cache.SetSendMsgRecord(record)
 	}
+
+	//每个账号发送成功之后接着下次执行
+	if req.DeviceId != "" {
+		config := cache.GetSendMsgTaskConfig(req.Uid, req.SendMsgTaskId)
+		num := cache.GetDeviceSendMsgNum(req.DeviceId, req.PhoneId)
+		if config.IsClose != 1 && config.Status == 1 && num < config.SendNum {
+			// 继续发送
+			tmp := &cache.SendMsgTaskInfo{}
+			tmp.Uid = req.Uid
+			tmp.TaskId = req.SendMsgTaskId
+			tmp.DeviceId = req.DeviceId
+			tmp.TaskInfoId = req.SendMsgTaskInfoId
+			intervalTime := config.IntervalTime
+			if intervalTime <= 0 {
+				intervalTime = 10
+			}
+			tmp.NextTime = time.Now().Unix() + intervalTime*60
+			cache.SetSendMsgTaskList(tmp)
+		}
+	}
+
 	return natsRpc.ESMR_SUCCEED
 }

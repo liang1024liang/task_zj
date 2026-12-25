@@ -117,8 +117,8 @@ func GetSendMsgNumKey() string {
 	return fmt.Sprintf("%s_send_msg_num_key", comm.GetMgoDBName())
 }
 
-func GetDeviceSendMsgNumKey() string {
-	return fmt.Sprintf("%s_device_send_msg_num_key", comm.GetMgoDBName())
+func GetDeviceSendMsgNumKey(deviceId string) string {
+	return fmt.Sprintf("%s_device_send_msg_num_key", comm.GetUserMgoDBName(deviceId))
 }
 
 func GetTaskSendMsgNumKey() string {

@@ -5,6 +5,7 @@ type SendMsgTaskInfo struct {
 	TaskId     string `json:"task_id"`
 	TaskInfoId string `json:"task_info_id"`
 	DeviceId   string `json:"deviceId"`
+	Phone      string `json:"Phone"`
 	NextTime   int64  `json:"next_time"` //下一步执行时间
 }
 
@@ -46,6 +47,7 @@ type SendMsgRecord struct {
 	TaskInfoId   string     `json:"task_info_id"`
 	ClientReqId  string     `json:"ClientReqId"`
 	DeviceId     string     `json:"deviceId"`
+	Phone        string     `json:"phone"`
 	Target       string     `json:"target"`
 	Content      string     `json:"content"`       //消息内容
 	SendTime     int64      `json:"send_time"`     //推送时间

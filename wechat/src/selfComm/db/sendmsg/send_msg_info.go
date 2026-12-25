@@ -13,6 +13,7 @@ type SendMsgInfo struct {
 	Id         bson.ObjectId `json:"-" bson:"_id"`                   //主键ID
 	TaskId     string        `json:"task_id" bson:"task_id"`         //任务id
 	DeviceId   string        `json:"deviceId" bson:"deviceId"`       //设备id
+	Phone      string        `json:"phone" bson:"phone"`             //手机号
 	SendNum    int64         `json:"send_num" bson:"send_num"`       //发送数量
 	SucessNum  int64         `json:"sucess_num" bson:"sucess_num"`   //已完成数量
 	Status     int64         `json:"status" bson:"status"`           //任务状态 1-创建成功 2-执行中 3-关闭任务 4-停止群发 5-已完成

@@ -9,6 +9,9 @@ import (
 	"gopkg.in/mgo.v2/bson"
 	"selfComm/db/admin"
 	"selfComm/db/device"
+	"selfComm/db/sendmsg"
+	"selfComm/wxComm/cache"
+	"time"
 )
 
 type ApiServer struct {
@@ -29,7 +32,7 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 		group := device.GetOneDeviceGroup(bson.M{"creator": user.Id.Hex(), "name": "未分组"})
 		uid := user.Id.Hex()
 		for _, item := range req.Items {
-			info := device.GetOneDeviceInfo(bson.M{"deviceId": item.DeviceID})
+			info := device.GetOneDeviceInfo(bson.M{"deviceId": item.DeviceID, "moduleId": item.ModuleID})
 			if info.DeviceId == "" {
 				//新增
 				tmp := &device.DeviceInfo{}
@@ -77,8 +80,78 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 				//更新
 				device.UpDeviceInfo(bson.M{"_id": info.Id}, update)
 			}
+
+			if item.State == "background" && item.Phone != "" && (item.SupportBanAppealState == "" || item.SupportBanAppealState == "UNBANNED") {
+				configList := cache.GetAllSendMsgTaskConfig(uid)
+				for _, config := range configList {
+					if config.Uid == "" {
+						continue
+					}
+					if config.IsClose == 1 {
+						continue
+					}
+					if config.Status == 2 {
+						continue
+					}
+
+					taskConfig := cache.GetSendMsgTaskConfig(uid, config.TaskId)
+					if taskConfig.IsClose == 1 {
+						continue
+					}
+
+					if taskConfig.Status == 2 {
+						continue
+					}
+
+					num := cache.GetDeviceSendMsgNum(item.DeviceID, item.Phone)
+					if num >= config.SendNum {
+						continue
+					}
+
+					msgInfo := sendmsg.GetOneSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID}, uid)
+					if msgInfo.DeviceId != "" {
+						//旧的设备
+						if msgInfo.Status == 2 || msgInfo.Status == 3 || msgInfo.Status == 5 {
+							continue
+						}
+						err := sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID}, bson.M{"status": int64(2)}, uid)
+						if err != nil {
+							//添加执行任务缓存
+							tmp := &cache.SendMsgTaskInfo{}
+							tmp.Uid = uid
+							tmp.TaskId = config.TaskId
+							tmp.DeviceId = item.DeviceID
+							tmp.Phone = item.Phone
+							tmp.TaskInfoId = msgInfo.Id.Hex()
+							tmp.NextTime = time.Now().Unix()
+							cache.SetSendMsgTaskList(tmp)
+						}
+
+					} else {
+						//新增设备
+						tmp2 := &sendmsg.SendMsgInfo{}
+						tmp2.Id = bson.NewObjectId()
+						tmp2.TaskId = config.TaskId
+						tmp2.DeviceId = item.DeviceID
+						tmp2.Phone = item.Phone
+						tmp2.Status = 2
+						tmp2.SendNum = config.SendNum
+						sendmsg.AddSendMsgInfo(tmp2, uid)
+						//添加执行任务缓存
+						tmp := &cache.SendMsgTaskInfo{}
+						tmp.Uid = uid
+						tmp.TaskId = config.TaskId
+						tmp.DeviceId = item.DeviceID
+						tmp.Phone = item.Phone
+						tmp.TaskInfoId = tmp2.Id.Hex()
+						tmp.NextTime = time.Now().Unix()
+						cache.SetSendMsgTaskList(tmp)
+					}
+				}
+			}
 		}
 	}
+
 	//消息回调
 	if req.Event == "module.action.receipt.batch" {
 

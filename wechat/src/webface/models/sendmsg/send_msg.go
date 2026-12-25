@@ -12,7 +12,6 @@ import (
 	"gopkg.in/mgo.v2/bson"
 	"io/ioutil"
 	"os"
-	"selfComm/db/admin"
 	"selfComm/db/dataPack"
 	"selfComm/db/device"
 	"selfComm/db/sendmsg"
@@ -36,17 +35,6 @@ func (this *SendMsgServer) getUid() string {
 
 // 群发任务-添加
 func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info.NullRsp) *goError.ErrRsp {
-	fmt.Println(jsoniter.MarshalToString(req))
-	listAdminUser := admin.GetListAdminUser(bson.M{}, -1)
-	count := int64(0)
-	for _, user := range listAdminUser {
-		sendCount := sendmsg.GetCountSendMsgTask(bson.M{"status": int64(2)}, user.Id.Hex())
-		count = count + sendCount
-	}
-	if count <= 0 {
-		cache.SetSendMsgNum(0)
-	}
-
 	uid := this.Sess.Uid
 	w := bson.M{}
 	w["creator"] = uid
@@ -75,7 +63,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 	tmp1.MaterialListStr = toString
 	sendmsg.AddSendMsgTask(tmp1, uid)
 
-	/*cacheTmp := &cache.SendMsgTaskConfig{}
+	cacheTmp := &cache.SendMsgTaskConfig{}
 	taskId := tmp1.Id.Hex()
 	cacheTmp.TaskId = taskId
 	cacheTmp.DataPackId = req.DataPackId
@@ -102,6 +90,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 		tmp2.Id = bson.NewObjectId()
 		tmp2.TaskId = taskId
 		tmp2.DeviceId = deviceInfo.DeviceId
+		tmp2.Phone = deviceInfo.Phone
 		tmp2.Status = 2
 		tmp2.SendNum = req.SendNum
 		sendmsg.AddSendMsgInfo(tmp2, uid)
@@ -113,7 +102,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 		tmp.TaskInfoId = tmp2.Id.Hex()
 		tmp.NextTime = time.Now().Unix()
 		cache.SetSendMsgTaskList(tmp)
-	}*/
+	}
 
 	return nil
 }
@@ -216,6 +205,9 @@ func (this *SendMsgServer) GetSendMsgInfoList(req *info.GetSendMsgInfoListReq, r
 	if req.DeviceId != "" {
 		where["deviceId"] = req.DeviceId
 	}
+	if req.Phone != "" {
+		where["phone"] = req.Phone
+	}
 	if req.Status > 0 {
 		where["status"] = req.Status
 	}
@@ -240,6 +232,9 @@ func (this *SendMsgServer) GetSendMsgInfoList(req *info.GetSendMsgInfoListReq, r
 		}
 		if p, ok := data["deviceId"]; ok {
 			tmp.DeviceId = utils.GetString(p)
+		}
+		if p, ok := data["phone"]; ok {
+			tmp.Phone = utils.GetString(p)
 		}
 		if p, ok := data["sucess_num"]; ok {
 			tmp.SucessNum = utils.GetInt64(p)
@@ -334,17 +329,9 @@ func (this *SendMsgServer) DoBatchDelSendMsgTask(req *info.DoBatchDelSendMsgTask
 			taskInfo.Status = 2
 			cache.SetSendMsgTaskConfig(uid, id, taskInfo)
 			cache.DelSendMsgRecordInfo(id)
+			cache.DelTaskSendMsgNum(id)
 			sendmsg.DelSendMsgInfo(bson.M{"task_id": id}, uid)
 		}
-	}
-	listAdminUser := admin.GetListAdminUser(bson.M{}, -1)
-	count := int64(0)
-	for _, user := range listAdminUser {
-		sendCount := sendmsg.GetCountSendMsgTask(bson.M{"status": int64(2)}, user.Id.Hex())
-		count = count + sendCount
-	}
-	if count <= 0 {
-		cache.SetSendMsgNum(0)
 	}
 	return nil
 }
@@ -357,20 +344,12 @@ func (this *SendMsgServer) DoBatchCloseSendMsgTask(req *info.DoBatchCloseSendMsg
 		taskInfo.IsClose = 1
 		taskInfo.Status = 2
 		cache.SetSendMsgTaskConfig(uid, id, taskInfo)
+		cache.DelTaskSendMsgNum(id)
 		//任务结束
 		num := sendmsg.UpNumSendMsgTask(bson.M{"_id": bson.ObjectIdHex(id)}, bson.M{"status": int64(3), "reason": "任务关闭"}, uid)
 		if num > 0 {
 			sendmsg.UpSendMsgInfo(bson.M{"task_id": id, "status": int64(2)}, bson.M{"status": int64(3), "reason": "任务关闭"}, uid)
 		}
-	}
-	listAdminUser := admin.GetListAdminUser(bson.M{}, -1)
-	count := int64(0)
-	for _, user := range listAdminUser {
-		sendCount := sendmsg.GetCountSendMsgTask(bson.M{"status": int64(2)}, user.Id.Hex())
-		count = count + sendCount
-	}
-	if count <= 0 {
-		cache.SetSendMsgNum(0)
 	}
 	return nil
 }

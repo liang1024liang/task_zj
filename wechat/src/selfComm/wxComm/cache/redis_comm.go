@@ -242,35 +242,25 @@ func GetSchedule(uid, key2 string) string {
 }
 
 // ======================================================================================================================
-// sendMsg的数量
-func SetSendMsgNum(inc int64) {
-	redisDeal.RedisDoHSet(redisKeys.GetSendMsgNumKey(), "sendMsg", inc)
-}
-
-func IncSendMsgNum(inc int64) {
-	redisDeal.RedisDoHincrby(redisKeys.GetSendMsgNumKey(), "sendMsg", inc)
-}
-
-func GetSendMsgNum() int64 {
-	return redisDeal.RedisDoHGetInt(redisKeys.GetSendMsgNumKey(), "sendMsg")
-}
-
-// ======================================================================================================================
 // 设备的发送条数
-func IncDeviceSendMsgNum(device string, inc int64) {
-	redisDeal.RedisSendHincrby(redisKeys.GetDeviceSendMsgNumKey(), device, inc, 8*60*60)
+func IncDeviceSendMsgNum(device, phone string, inc int64) {
+	redisDeal.RedisSendHincrby(redisKeys.GetDeviceSendMsgNumKey(device), phone, inc, 12*60*60)
 }
 
-func GetDeviceSendMsgNum(device string) int64 {
-	return redisDeal.RedisDoHGetInt(redisKeys.GetDeviceSendMsgNumKey(), device)
+func GetDeviceSendMsgNum(device, phone string) int64 {
+	return redisDeal.RedisDoHGetInt(redisKeys.GetDeviceSendMsgNumKey(device), phone)
 }
 
 // ======================================================================================================================
 // 任务的发送条数
 func IncTaskSendMsgNum(taskId string, inc int64) {
-	redisDeal.RedisSendHincrby(redisKeys.GetTaskSendMsgNumKey(), taskId, inc, 8*60*60)
+	redisDeal.RedisDoHincrby(redisKeys.GetTaskSendMsgNumKey(), taskId, inc)
 }
 
 func GetTaskSendMsgNum(taskId string) int64 {
 	return redisDeal.RedisDoHGetInt(redisKeys.GetTaskSendMsgNumKey(), taskId)
+}
+
+func DelTaskSendMsgNum(taskId string) {
+	redisDeal.RedisSendHDel(redisKeys.GetTaskSendMsgNumKey(), taskId)
 }

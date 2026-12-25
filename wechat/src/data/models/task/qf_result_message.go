@@ -9,7 +9,6 @@ import (
 	"natsRpc"
 	"selfComm/db/sendmsg"
 	"selfComm/wxComm/cache"
-	"time"
 	"utils"
 )
 
@@ -23,7 +22,6 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		return natsRpc.ESMR_SUCCEED
 	}
 	defer msg.ResponeSucc(&stru.SendMsgResultRsp{})
-	isSend := false
 	taskId := cache.GetSetAccTargetTaskIdInfo(req.ClientReqId)
 	record := cache.GetSendMsgRecordInfo(taskId, req.ClientReqId)
 	if record.Uid == "" {
@@ -32,8 +30,7 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 
 	//发送失败
 	if req.State == "FAILED" {
-		cache.IncSendMsgNum(-1)
-		sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(4), "reason": utils.IntToStr(int64(req.Status)) + "|" + req.Code + "|" + req.Message}, record.Uid)
+		sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"reason": utils.IntToStr(int64(req.Status)) + "|" + req.Code + "|" + req.Message}, record.Uid)
 		record.Status = 2
 		//把数据还回去
 		if record.DataPackId != "" {
@@ -46,18 +43,13 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		record.MsgStatus = 1
 		record.Status = 3
 		if record.IsArrived != 2 {
-
 			//添加设备发送条数
-			cache.IncDeviceSendMsgNum(record.DeviceId, 1)
+			cache.IncDeviceSendMsgNum(record.DeviceId, record.Phone, 1)
 			cache.IncTaskSendMsgNum(record.TaskId, 1)
-
-			cache.IncSendMsgNum(-1)
 			cache.IncSendMsgTaskCount(cache.SuccessNum, record.TaskId, 1)
 			count := cache.IncSendMsgTaskInfoCount(cache.SuccessNum, record.TaskId, record.DeviceId, 1)
 			if record.SendNum <= count {
 				sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(5), "sucess_num": count}, record.Uid)
-			} else {
-				isSend = true
 			}
 		}
 	}
@@ -70,27 +62,23 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		cache.IncSendMsgTaskInfoCount(cache.ArrivedNum, record.TaskId, record.DeviceId, 1)
 		if record.Status != 3 {
 			//添加设备发送条数
-			cache.IncDeviceSendMsgNum(record.DeviceId, 1)
+			cache.IncDeviceSendMsgNum(record.DeviceId, record.Phone, 1)
 			cache.IncTaskSendMsgNum(record.TaskId, 1)
-			cache.IncSendMsgNum(-1)
+
 			record.Status = 3
 			cache.IncSendMsgTaskCount(cache.SuccessNum, record.TaskId, 1)
 			count := cache.IncSendMsgTaskInfoCount(cache.SuccessNum, record.TaskId, record.DeviceId, 1)
 			if record.SendNum <= count {
 				sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(5), "sucess_num": count}, record.Uid)
-			} else {
-				isSend = true
 			}
 		}
 	}
 
 	if req.State == "SUCCEEDED" && req.DeliveryState == "succeeded" {
-		cache.IncSendMsgNum(-1)
 		record.Status = 4
 		if record.DataPackId != "" {
 			cache.SaddDataPackList(record.Uid, record.DataPackId, record.Target)
 		}
-		isSend = true
 	}
 	cache.SetSendMsgRecord(record)
 
@@ -100,24 +88,6 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 		sendmsg.UpSendMsgInfo(bson.M{"task_id": record.TaskId, "status": int64(2)}, bson.M{"status": int64(5), "reason": ""}, record.Uid)
 		sendmsg.UpSendMsgTask(bson.M{"_id": bson.ObjectIdHex(record.TaskId), "status": int64(2)}, bson.M{"status": int64(5), "reason": ""}, record.Uid)
 		return natsRpc.ESMR_SUCCEED
-	}
-
-	if isSend {
-		num := cache.GetDeviceSendMsgNum(record.DeviceId)
-		if config.IsClose != 1 && config.Status == 1 && num < config.SendNum {
-			// 继续发送
-			tmp := &cache.SendMsgTaskInfo{}
-			tmp.Uid = record.Uid
-			tmp.TaskId = record.TaskId
-			tmp.DeviceId = record.DeviceId
-			tmp.TaskInfoId = record.TaskInfoId
-			intervalTime := config.IntervalTime
-			if intervalTime <= 0 {
-				intervalTime = 10
-			}
-			tmp.NextTime = time.Now().Unix() + intervalTime*60
-			cache.SetSendMsgTaskList(tmp)
-		}
 	}
 
 	return natsRpc.ESMR_SUCCEED

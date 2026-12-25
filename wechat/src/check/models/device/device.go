@@ -58,7 +58,7 @@ func GetAllDeviceList() {
 			}
 			if len(rsp.Data.List) != 0 {
 				for _, deviceInfo := range rsp.Data.List {
-					info := device.GetOneDeviceInfo(bson.M{"deviceId": deviceInfo.DeviceID})
+					info := device.GetOneDeviceInfo(bson.M{"deviceId": deviceInfo.DeviceID, "moduleId": modIds[i]})
 					if info.DeviceId == "" {
 						//新增
 						tmp := &device.DeviceInfo{}

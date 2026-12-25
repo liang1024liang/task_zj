@@ -62,6 +62,7 @@ func TaskTypeSendMsgEventHandler(msg *natsRpc.NatsMsg) int32 {
 			tmp.TaskInfoId = req.SendMsgTaskInfoId
 			tmp.ClientReqId = clientReqId
 			tmp.DeviceId = req.DeviceId
+			tmp.Phone = req.PhoneId
 			tmp.Target = req.Target
 			tmp.SendTime = time.Now().Unix()
 			tmp.IsRead = 1
