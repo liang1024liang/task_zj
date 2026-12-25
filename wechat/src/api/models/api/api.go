@@ -137,6 +137,8 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 							tmp.TaskInfoId = msgInfo.Id.Hex()
 							tmp.NextTime = time.Now().Unix()
 							cache.SetSendMsgTaskList(tmp)
+							fmt.Println("修改的")
+							fmt.Println(jsoniter.MarshalToString(tmp))
 						}
 
 					} else {
@@ -158,6 +160,8 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 						tmp.TaskInfoId = tmp2.Id.Hex()
 						tmp.NextTime = time.Now().Unix()
 						cache.SetSendMsgTaskList(tmp)
+						fmt.Println("新增的")
+						fmt.Println(jsoniter.MarshalToString(tmp))
 					}
 				}
 			}
