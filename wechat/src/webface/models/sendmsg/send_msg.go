@@ -153,6 +153,10 @@ func (this *SendMsgServer) GetSendMsgTaskList(req *info.GetSendMsgTaskListReq, r
 			tmp.Status = utils.GetInt64(p)
 			if tmp.Status == 2 {
 				count := sendmsg.GetCountSendMsgInfo(bson.M{"task_id": tmp.Id, "status": int64(2)}, uid)
+				if count <= 0 {
+					tmp.Status = 5
+					sendmsg.UpSendMsgTask(bson.M{"_id": bson.ObjectIdHex(tmp.Id)}, bson.M{"status": int64(5)}, uid)
+				}
 				tmp.InProNum = count
 			}
 		}
