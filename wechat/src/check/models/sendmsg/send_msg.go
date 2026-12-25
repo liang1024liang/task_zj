@@ -54,6 +54,12 @@ func doSendMsg(t time.Time, lock string) {
 			continue
 		}
 
+		num := cache.GetDeviceSendMsgNum(taskInfo.DeviceId, taskInfo.Phone)
+		if num >= config.SendNum {
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的今日发送条数已满"}, taskInfo.Uid)
+			continue
+		}
+
 		info := device.GetOneDeviceInfo(bson.M{"deviceId": taskInfo.DeviceId, "phone": taskInfo.Phone})
 		isSendMsg := false
 		if info.State == "background" && info.Phone != "" && (info.SupportBanAppealState == "" || info.SupportBanAppealState == "UNBANNED") {
