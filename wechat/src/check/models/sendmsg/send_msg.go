@@ -2,7 +2,6 @@ package sendmsg
 
 import (
 	"comm/event"
-	"fmt"
 	"github.com/astaxie/beego/logs"
 	jsoniter "github.com/json-iterator/go"
 	"gopkg.in/mgo.v2/bson"
@@ -36,22 +35,22 @@ func doSendMsg(t time.Time, lock string) {
 	defer DelStaticData(lock)
 	SetStaticData(lock, lock)
 	allTask := cache.GetSendMsgTaskList()
+	if len(allTask) <= 0 {
+		return
+	}
 	logs.Info("doSendMsg：", len(allTask))
 	for _, taskInfo := range allTask {
 		config := cache.GetSendMsgTaskConfig(taskInfo.Uid, taskInfo.TaskId)
 		if config.IsClose == 1 {
-			fmt.Println(taskInfo.Phone, 1)
 			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 			continue
 		}
 		if config.Status == 2 {
-			fmt.Println(taskInfo.Phone, 2)
 			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 			continue
 		}
 
 		if taskInfo.NextTime > time.Now().Unix() {
-			fmt.Println(taskInfo.Phone, 3)
 			continue
 		}
 
@@ -60,7 +59,6 @@ func doSendMsg(t time.Time, lock string) {
 		if info.State == "background" && info.Phone != "" && (info.SupportBanAppealState == "" || info.SupportBanAppealState == "UNBANNED") {
 			isSendMsg = true
 		} else {
-			fmt.Println(taskInfo.Phone, 4)
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(4), "reason": info.State + "|" + info.SupportBanAppealState + "|" + info.Phone}, taskInfo.Uid)
 			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 			continue
@@ -72,7 +70,6 @@ func doSendMsg(t time.Time, lock string) {
 			target = cache.SpopDataPackList(taskInfo.Uid, config.DataPackId)
 			if target == "" {
 				if taskInfo.TaskId != "" {
-					fmt.Println(taskInfo.Phone, 5)
 					config.Status = 2
 					cache.SetSendMsgTaskConfig(taskInfo.Uid, taskInfo.TaskId, config)
 					sendmsg.UpSendMsgInfo(bson.M{"task_id": bson.ObjectIdHex(taskInfo.TaskId), "status": int64(2)}, bson.M{"status": int64(5), "reason": "粉丝数据不足"}, taskInfo.Uid)
@@ -84,7 +81,6 @@ func doSendMsg(t time.Time, lock string) {
 		}
 
 		if isSendMsg {
-			fmt.Println(taskInfo.Phone, 6)
 			materialListStr, _ := jsoniter.MarshalToString(config.MaterialList)
 			e := &event.TaskTypeSendMsgEventReq{
 				DeviceId:          taskInfo.DeviceId,

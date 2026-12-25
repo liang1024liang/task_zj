@@ -5,8 +5,6 @@ import (
 	"comm/comm"
 	"comm/event"
 	"comm/goError"
-	"fmt"
-	"github.com/astaxie/beego/logs"
 	jsoniter "github.com/json-iterator/go"
 	"gopkg.in/mgo.v2/bson"
 	"selfComm/db/admin"
@@ -107,7 +105,6 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 
 					num := cache.GetDeviceSendMsgNum(item.DeviceID, item.Phone)
 					if num >= config.SendNum {
-						fmt.Println("api这个上线，发送成功是更新的数据库 此账号的今日发送条数已满  ")
 						sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, bson.M{"status": int64(5), "reason": "此账号的今日发送条数已满"}, uid)
 						continue
 					}
@@ -119,8 +116,6 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 						}
 					}
 					msgInfo := sendmsg.GetOneSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, uid)
-					toString, _ := jsoniter.MarshalToString(msgInfo)
-					logs.Info("msgInfo", toString)
 					if msgInfo.DeviceId != "" {
 						//旧的设备
 						if msgInfo.Status == 2 || msgInfo.Status == 3 || msgInfo.Status == 5 {
@@ -137,8 +132,6 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 							tmp.TaskInfoId = msgInfo.Id.Hex()
 							tmp.NextTime = time.Now().Unix()
 							cache.SetSendMsgTaskList(tmp)
-							fmt.Println("修改的")
-							fmt.Println(jsoniter.MarshalToString(tmp))
 						}
 
 					} else {
@@ -160,8 +153,6 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 						tmp.TaskInfoId = tmp2.Id.Hex()
 						tmp.NextTime = time.Now().Unix()
 						cache.SetSendMsgTaskList(tmp)
-						fmt.Println("新增的")
-						fmt.Println(jsoniter.MarshalToString(tmp))
 					}
 				}
 			}
@@ -170,8 +161,6 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 
 	//消息回调
 	if req.Event == "module.action.receipt.batch" {
-		toString, _ := jsoniter.MarshalToString(req)
-		logs.Info("receipt", toString)
 		for _, item := range req.Items {
 			req1 := &event.ReceiveMessagesReq{}
 			req1.RequestId = item.RequestID
