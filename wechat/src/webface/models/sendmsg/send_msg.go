@@ -36,7 +36,7 @@ func (this *SendMsgServer) getUid() string {
 
 // 群发任务-添加
 func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info.NullRsp) *goError.ErrRsp {
-
+	fmt.Println(jsoniter.MarshalToString(req))
 	listAdminUser := admin.GetListAdminUser(bson.M{}, -1)
 	count := int64(0)
 	for _, user := range listAdminUser {
@@ -75,7 +75,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 	tmp1.MaterialListStr = toString
 	sendmsg.AddSendMsgTask(tmp1, uid)
 
-	cacheTmp := &cache.SendMsgTaskConfig{}
+	/*cacheTmp := &cache.SendMsgTaskConfig{}
 	taskId := tmp1.Id.Hex()
 	cacheTmp.TaskId = taskId
 	cacheTmp.DataPackId = req.DataPackId
@@ -113,7 +113,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 		tmp.TaskInfoId = tmp2.Id.Hex()
 		tmp.NextTime = time.Now().Unix()
 		cache.SetSendMsgTaskList(tmp)
-	}
+	}*/
 
 	return nil
 }
