@@ -264,3 +264,21 @@ func GetTaskSendMsgNum(taskId string) int64 {
 func DelTaskSendMsgNum(taskId string) {
 	redisDeal.RedisSendHDel(redisKeys.GetTaskSendMsgNumKey(), taskId)
 }
+
+// ======================================================================================================================
+// 任务的账号发送错误次数条数
+func setTaskDeviceErrSendMsgNum(taskId, device, phone string) {
+	redisDeal.RedisDoHSet(redisKeys.GetTaskDeviceErrSendMsgNumKey(taskId), device+"|"+phone, 0)
+}
+
+func IncTaskDeviceErrSendMsgNum(taskId, device, phone string, inc int64) {
+	redisDeal.RedisDoHincrby(redisKeys.GetTaskDeviceErrSendMsgNumKey(taskId), device+"|"+phone, inc)
+}
+
+func GetTaskDeviceErrSendMsgNum(taskId, device, phone string) int64 {
+	return redisDeal.RedisDoHGetInt(redisKeys.GetTaskDeviceErrSendMsgNumKey(taskId), device+"|"+phone)
+}
+
+func DelTaskDeviceErrSendMsgNum(taskId string) {
+	redisDeal.RedisSendHDel(redisKeys.GetTaskDeviceErrSendMsgNumKey(taskId), taskId)
+}

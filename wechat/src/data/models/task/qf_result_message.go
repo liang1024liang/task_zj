@@ -30,6 +30,7 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 
 	//发送失败
 	if req.State == "FAILED" {
+		cache.IncTaskDeviceErrSendMsgNum(record.TaskId, record.DeviceId, record.Phone, 1)
 		sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"reason": utils.IntToStr(int64(req.Status)) + "|" + req.Code + "|" + req.Message}, record.Uid)
 		record.Status = 2
 		//把数据还回去
@@ -86,6 +87,7 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 	if cache.GetTaskSendMsgNum(record.TaskId) >= config.SendSumNum {
 		config.Status = 2
 		cache.SetSendMsgTaskConfig(record.Uid, record.TaskId, config)
+		cache.DelTaskDeviceErrSendMsgNum(record.TaskId)
 		sendmsg.UpSendMsgInfo(bson.M{"task_id": record.TaskId, "status": int64(2)}, bson.M{"status": int64(5), "reason": ""}, record.Uid)
 		sendmsg.UpSendMsgTask(bson.M{"_id": bson.ObjectIdHex(record.TaskId), "status": int64(2)}, bson.M{"status": int64(5), "reason": ""}, record.Uid)
 		return natsRpc.ESMR_SUCCEED

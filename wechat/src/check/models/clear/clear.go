@@ -51,6 +51,7 @@ func clearData(t time.Time) {
 		for _, item := range task {
 			cache.DelSendMsgTaskConfig(uid, item.Id.Hex())
 			cache.DelTaskSendMsgNum(item.Id.Hex())
+			cache.DelTaskDeviceErrSendMsgNum(item.Id.Hex())
 		}
 		sendmsg.DelSendMsgTask(w8, uid)
 		sendmsg.DelSendMsgInfo(w8, uid)

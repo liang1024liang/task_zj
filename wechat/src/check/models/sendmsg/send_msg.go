@@ -60,6 +60,11 @@ func doSendMsg(t time.Time, lock string) {
 			continue
 		}
 
+		errNum := cache.GetTaskDeviceErrSendMsgNum(taskInfo.TaskId, taskInfo.DeviceId, taskInfo.Phone)
+		if errNum >= config.SendNum {
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的发送错误次数以达到发送条数"}, taskInfo.Uid)
+		}
+
 		info := device.GetOneDeviceInfo(bson.M{"deviceId": taskInfo.DeviceId, "phone": taskInfo.Phone})
 		isSendMsg := false
 		if info.State == "background" && info.Phone != "" && (info.SupportBanAppealState == "" || info.SupportBanAppealState == "UNBANNED") {
@@ -81,6 +86,7 @@ func doSendMsg(t time.Time, lock string) {
 					sendmsg.UpSendMsgInfo(bson.M{"task_id": bson.ObjectIdHex(taskInfo.TaskId), "status": int64(2)}, bson.M{"status": int64(5), "reason": "粉丝数据不足"}, taskInfo.Uid)
 					sendmsg.UpSendMsgTask(bson.M{"task_id": bson.ObjectIdHex(taskInfo.TaskId)}, bson.M{"status": int64(5), "reason": "粉丝数据不足"}, taskInfo.Uid)
 					cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
+					cache.DelTaskDeviceErrSendMsgNum(taskInfo.TaskId)
 					continue
 				}
 			}

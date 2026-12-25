@@ -37,6 +37,7 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 		//失败
 		record := cache.GetSendMsgRecordInfo(req.SendMsgTaskId, req.ClientReqId)
 		if record.Uid != "" {
+			cache.IncTaskDeviceErrSendMsgNum(record.TaskInfoId, record.DeviceId, record.Phone, 1)
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"reason": rsp.Message}, record.Uid)
 			record.Status = 2
 			//把数据还回去
@@ -55,7 +56,10 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 		if num >= config.SendNum {
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的今日发送条数已满"}, req.Uid)
 		}
-
+		errNum := cache.GetTaskDeviceErrSendMsgNum(req.SendMsgTaskId, req.DeviceId, req.Phone)
+		if errNum >= config.SendNum {
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的发送错误次数以达到发送条数"}, req.Uid)
+		}
 		if config.IsClose != 1 && config.Status == 1 && num < config.SendNum {
 			// 继续发送
 			tmp := &cache.SendMsgTaskInfo{}

@@ -125,5 +125,9 @@ func GetTaskSendMsgNumKey() string {
 	return fmt.Sprintf("%s_task_send_msg_num_key", comm.GetMgoDBName())
 }
 
+func GetTaskDeviceErrSendMsgNumKey(taskId string) string {
+	return fmt.Sprintf("%s_task_device_err_send_msg_num_key", comm.GetUserMgoDBName(taskId))
+}
+
 
 
