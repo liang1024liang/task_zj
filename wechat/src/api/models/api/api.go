@@ -107,6 +107,12 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 					if num >= config.SendNum {
 						continue
 					}
+					if taskConfig.GroupId != "all" {
+						deviceInfo := device.GetOneDeviceInfo(bson.M{"deviceId": item.DeviceID, "phone": item.Phone})
+						if deviceInfo.GroupId != taskConfig.GroupId {
+							continue
+						}
+					}
 
 					msgInfo := sendmsg.GetOneSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, uid)
 					if msgInfo.DeviceId != "" {

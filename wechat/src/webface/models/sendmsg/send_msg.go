@@ -102,6 +102,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 		tmp.Uid = uid
 		tmp.TaskId = taskId
 		tmp.DeviceId = deviceInfo.DeviceId
+		tmp.Phone = deviceInfo.Phone
 		tmp.TaskInfoId = tmp2.Id.Hex()
 		tmp.NextTime = time.Now().Unix()
 		cache.SetSendMsgTaskList(tmp)
