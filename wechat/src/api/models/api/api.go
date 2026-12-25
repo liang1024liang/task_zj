@@ -116,6 +116,8 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 					}
 
 					msgInfo := sendmsg.GetOneSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, uid)
+					toString, _ := jsoniter.MarshalToString(msgInfo)
+					logs.Info("msgInfo", toString)
 					if msgInfo.DeviceId != "" {
 						//旧的设备
 						if msgInfo.Status == 2 || msgInfo.Status == 3 || msgInfo.Status == 5 {
