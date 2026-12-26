@@ -53,16 +53,25 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 	if req.DeviceId != "" {
 		//更新设备的执行时间和执行次数
 		sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"execution_time": time.Now().Unix(), "$inc": bson.M{"execution_num": 1}}, req.Uid)
-
 		config := cache.GetSendMsgTaskConfig(req.Uid, req.SendMsgTaskId)
+
+		msgInfo := sendmsg.GetByIdSendMsgInfo(req.SendMsgTaskInfoId, req.Uid)
+		if msgInfo.ExecutionNum >= config.SendNum {
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"status": int64(5), "reason": ""}, req.Uid)
+			return natsRpc.ESMR_SUCCEED
+		}
+
+		if msgInfo.TaskErrNum >= config.SendNum {
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的发送错误次数以达到发送条数"}, req.Uid)
+			return natsRpc.ESMR_SUCCEED
+		}
+
 		num := cache.GetDeviceSendMsgNum(req.DeviceId, req.PhoneId)
 		if num >= config.SendNum {
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的今日发送条数已满"}, req.Uid)
+			return natsRpc.ESMR_SUCCEED
 		}
-		errNum := cache.GetTaskDeviceErrSendMsgNum(req.SendMsgTaskId, req.DeviceId, req.Phone)
-		if errNum >= config.SendNum {
-			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的发送错误次数以达到发送条数"}, req.Uid)
-		}
+
 		if config.IsClose != 1 && config.Status == 1 && num < config.SendNum {
 			// 继续发送
 			tmp := &cache.SendMsgTaskInfo{}
