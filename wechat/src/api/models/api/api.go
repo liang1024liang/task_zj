@@ -116,10 +116,10 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 						}
 					}
 					msgInfo := sendmsg.GetOneSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, uid)
-					if msgInfo.ExecutionNum >= config.SendNum {
+					/*if msgInfo.ExecutionNum >= config.SendNum {
 						sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, bson.M{"status": int64(5), "reason": ""}, uid)
 						continue
-					}
+					}*/
 					if msgInfo.TaskErrNum >= config.SendNum {
 						sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, bson.M{"status": int64(5), "reason": "此账号的发送错误次数以达到发送条数"}, uid)
 						continue

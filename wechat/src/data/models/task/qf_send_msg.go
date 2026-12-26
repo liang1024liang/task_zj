@@ -37,7 +37,7 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 		//失败
 		record := cache.GetSendMsgRecordInfo(req.SendMsgTaskId, req.ClientReqId)
 		if record.Uid != "" {
-			cache.IncTaskDeviceErrSendMsgNum(record.TaskInfoId, record.DeviceId, record.Phone, 1)
+			//cache.IncTaskDeviceErrSendMsgNum(record.TaskInfoId, record.DeviceId, record.Phone, 1)
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"reason": rsp.Message, "$inc": bson.M{"task_err_num": 1}}, record.Uid)
 			record.Status = 2
 			//把数据还回去
@@ -56,10 +56,10 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 		config := cache.GetSendMsgTaskConfig(req.Uid, req.SendMsgTaskId)
 
 		msgInfo := sendmsg.GetByIdSendMsgInfo(req.SendMsgTaskInfoId, req.Uid)
-		if msgInfo.ExecutionNum >= config.SendNum {
+		/*if msgInfo.ExecutionNum >= config.SendNum {
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"status": int64(5), "reason": ""}, req.Uid)
 			return natsRpc.ESMR_SUCCEED
-		}
+		}*/
 
 		if msgInfo.TaskErrNum >= config.SendNum {
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的发送错误次数以达到发送条数"}, req.Uid)

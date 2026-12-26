@@ -30,7 +30,7 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 
 	//发送失败
 	if req.State == "FAILED" {
-		cache.IncTaskDeviceErrSendMsgNum(record.TaskId, record.DeviceId, record.Phone, 1)
+		//cache.IncTaskDeviceErrSendMsgNum(record.TaskId, record.DeviceId, record.Phone, 1)
 		sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"reason": utils.IntToStr(int64(req.Status)) + "|" + req.Code + "|" + req.Message, "$inc": bson.M{"task_err_num": 1}}, record.Uid)
 		record.Status = 2
 		//把数据还回去
