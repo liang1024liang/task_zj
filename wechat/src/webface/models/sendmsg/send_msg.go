@@ -268,6 +268,15 @@ func (this *SendMsgServer) GetSendMsgInfoList(req *info.GetSendMsgInfoListReq, r
 		if p, ok := data["reason"]; ok {
 			tmp.Reason = utils.GetString(p)
 		}
+		if p, ok := data["execution_time"]; ok {
+			tmp.ExecutionTime = utils.GetInt64(p)
+		}
+		if p, ok := data["execution_num"]; ok {
+			tmp.ExecutionNum = utils.GetInt64(p)
+		}
+		if p, ok := data["task_err_num"]; ok {
+			tmp.TaskErrNum = utils.GetInt64(p)
+		}
 		rsp.List = append(rsp.List, tmp)
 	}
 

@@ -57,6 +57,9 @@ type GetSendMsgInfoListInfo struct {
 	ReceiveMsgNum int64   `json:"receive_msg_num"` //接受消息总数
 	ArrivedNum    int64   `json:"arrived_num"`     //已送达
 	Reason        string  `json:"reason"`          //原因
+	ExecutionTime int64   `json:"execution_time"`  //任务执行时间
+	ExecutionNum  int64   `json:"execution_num"`   //任务数量
+	TaskErrNum    int64   `json:"task_err_num"`    //任务错误次数
 }
 
 type AddSendMsgTaskReq struct {

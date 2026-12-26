@@ -38,7 +38,7 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 		record := cache.GetSendMsgRecordInfo(req.SendMsgTaskId, req.ClientReqId)
 		if record.Uid != "" {
 			cache.IncTaskDeviceErrSendMsgNum(record.TaskInfoId, record.DeviceId, record.Phone, 1)
-			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"reason": rsp.Message}, record.Uid)
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"reason": rsp.Message, "$inc": bson.M{"task_err_num": 1}}, record.Uid)
 			record.Status = 2
 			//把数据还回去
 			if record.DataPackId != "" {
@@ -51,6 +51,9 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 
 	//每个账号发送成功之后接着下次执行
 	if req.DeviceId != "" {
+		//更新设备的执行时间和执行次数
+		sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"execution_time": time.Now().Unix(), "$inc": bson.M{"execution_num": 1}}, req.Uid)
+
 		config := cache.GetSendMsgTaskConfig(req.Uid, req.SendMsgTaskId)
 		num := cache.GetDeviceSendMsgNum(req.DeviceId, req.PhoneId)
 		if num >= config.SendNum {

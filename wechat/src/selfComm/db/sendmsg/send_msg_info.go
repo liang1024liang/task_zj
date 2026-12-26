@@ -10,18 +10,21 @@ import (
 
 // 群发详情
 type SendMsgInfo struct {
-	Id         bson.ObjectId `json:"-" bson:"_id"`                   //主键ID
-	TaskId     string        `json:"task_id" bson:"task_id"`         //任务id
-	DeviceId   string        `json:"deviceId" bson:"deviceId"`       //设备id
-	Phone      string        `json:"phone" bson:"phone"`             //手机号
-	SendNum    int64         `json:"send_num" bson:"send_num"`       //发送数量
-	SucessNum  int64         `json:"sucess_num" bson:"sucess_num"`   //已完成数量
-	Status     int64         `json:"status" bson:"status"`           //任务状态 1-创建成功 2-执行中 3-关闭任务 4-停止群发 5-已完成
-	ArrivedNum int64         `json:"arrived_num" bson:"arrived_num"` //已送达
-	Reason     string        `json:"reason" bson:"reason"`           //原因
-	Creator    string        `json:"creator" bson:"creator"`         //创建者
-	Itime      int64         `json:"itime" bson:"itime"`             //创建时间
-	Ptime      int64         `json:"ptime" bson:"ptime"`             //更新时间
+	Id            bson.ObjectId `json:"-" bson:"_id"`                         //主键ID
+	TaskId        string        `json:"task_id" bson:"task_id"`               //任务id
+	DeviceId      string        `json:"deviceId" bson:"deviceId"`             //设备id
+	Phone         string        `json:"phone" bson:"phone"`                   //手机号
+	SendNum       int64         `json:"send_num" bson:"send_num"`             //发送数量
+	SucessNum     int64         `json:"sucess_num" bson:"sucess_num"`         //已完成数量
+	Status        int64         `json:"status" bson:"status"`                 //任务状态 1-创建成功 2-执行中 3-关闭任务 4-停止群发 5-已完成
+	ArrivedNum    int64         `json:"arrived_num" bson:"arrived_num"`       //已送达
+	Reason        string        `json:"reason" bson:"reason"`                 //原因
+	ExecutionTime int64         `json:"execution_time" bson:"execution_time"` //任务执行时间
+	ExecutionNum  int64         `json:"execution_num" bson:"execution_num"`   //任务数量
+	TaskErrNum    int64         `json:"task_err_num" bson:"task_err_num"`     //任务错误次数
+	Creator       string        `json:"creator" bson:"creator"`               //创建者
+	Itime         int64         `json:"itime" bson:"itime"`                   //创建时间
+	Ptime         int64         `json:"ptime" bson:"ptime"`                   //更新时间
 }
 
 // 新增

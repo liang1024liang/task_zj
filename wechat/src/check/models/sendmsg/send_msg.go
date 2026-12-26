@@ -60,8 +60,12 @@ func doSendMsg(t time.Time, lock string) {
 			continue
 		}
 
-		errNum := cache.GetTaskDeviceErrSendMsgNum(taskInfo.TaskId, taskInfo.DeviceId, taskInfo.Phone)
-		if errNum >= config.SendNum {
+		msgInfo := sendmsg.GetByIdSendMsgInfo(taskInfo.TaskInfoId, taskInfo.Uid)
+		if msgInfo.ExecutionNum > config.SendNum {
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(5), "reason": ""}, taskInfo.Uid)
+		}
+
+		if msgInfo.TaskErrNum > config.SendNum {
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的发送错误次数以达到发送条数"}, taskInfo.Uid)
 		}
 

@@ -116,6 +116,15 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 						}
 					}
 					msgInfo := sendmsg.GetOneSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, uid)
+					if msgInfo.ExecutionNum > config.SendNum {
+						sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, bson.M{"status": int64(5), "reason": ""}, uid)
+						continue
+					}
+					if msgInfo.TaskErrNum > config.SendNum {
+						sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, bson.M{"status": int64(5), "reason": "此账号的发送错误次数以达到发送条数"}, uid)
+						continue
+					}
+
 					if msgInfo.DeviceId != "" {
 						//旧的设备
 						if msgInfo.Status == 2 || msgInfo.Status == 3 || msgInfo.Status == 5 {
@@ -123,6 +132,10 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 						}
 						err := sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, bson.M{"status": int64(2)}, uid)
 						if err != nil {
+							taskInfo := cache.GetSendMsgTaskInfo(msgInfo.Id.Hex())
+							if taskInfo.DeviceId != "" {
+								continue
+							}
 							//添加执行任务缓存
 							tmp := &cache.SendMsgTaskInfo{}
 							tmp.Uid = uid
@@ -130,7 +143,16 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 							tmp.DeviceId = item.DeviceID
 							tmp.Phone = item.Phone
 							tmp.TaskInfoId = msgInfo.Id.Hex()
-							tmp.NextTime = time.Now().Unix()
+
+							now := time.Now().Unix()
+							nextTime := msgInfo.ExecutionTime + config.IntervalTime*60
+
+							if nextTime <= now {
+								tmp.NextTime = now
+							} else {
+								tmp.NextTime = nextTime
+							}
+
 							cache.SetSendMsgTaskList(tmp)
 						}
 
