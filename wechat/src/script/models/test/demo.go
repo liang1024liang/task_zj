@@ -5,11 +5,8 @@ import (
 	"comm/goError"
 	"fmt"
 	"github.com/astaxie/beego/logs"
-	jsoniter "github.com/json-iterator/go"
-	"gopkg.in/mgo.v2/bson"
 	info "script/webstru"
-	"selfComm/db/sendmsg"
-	"time"
+	"selfComm/wxComm/cache"
 )
 
 // 群发
@@ -23,10 +20,8 @@ func (this *DemoServer) getUid() string {
 }
 func (this *DemoServer) Demotwo(req *info.DemoReq, rsp *info.DemoRsp) *goError.ErrRsp {
 	logs.Info("进来了.....")
-	err := sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex("6b2fdd0f4da16112a5cba9e1")}, bson.M{"execution_time": time.Now().Unix(), "$inc": bson.M{"execution_num": 1}}, "6920bdd775493f174792f0c7")
-	fmt.Println(err)
-	msgInfo := sendmsg.GetByIdSendMsgInfo("6b2fdd0f4da16112a5cba9e1", "6920bdd775493f174792f0c7")
-	fmt.Println(jsoniter.MarshalToString(msgInfo))
+	num := cache.GetDeviceSendMsgNum("7418c58d56c65e4d264c266ab8e37f13", "5561996982858")
+	fmt.Println("num", num)
 	logs.Info("执行完成")
 	return nil
 }
