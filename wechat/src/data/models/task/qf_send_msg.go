@@ -61,6 +61,10 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 			return natsRpc.ESMR_SUCCEED
 		}*/
 
+		if msgInfo.Status == 5 {
+			return natsRpc.ESMR_SUCCEED
+		}
+
 		if msgInfo.TaskErrNum >= config.SendNum {
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(req.SendMsgTaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的发送错误次数以达到发送条数"}, req.Uid)
 			return natsRpc.ESMR_SUCCEED

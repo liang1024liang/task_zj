@@ -57,6 +57,7 @@ func doSendMsg(t time.Time, lock string) {
 		num := cache.GetDeviceSendMsgNum(taskInfo.DeviceId, taskInfo.Phone)
 		if num >= config.SendNum {
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的今日发送条数已满"}, taskInfo.Uid)
+			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 			continue
 		}
 
@@ -66,8 +67,14 @@ func doSendMsg(t time.Time, lock string) {
 			continue
 		}*/
 
+		if msgInfo.Status == 5 {
+			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
+			continue
+		}
+
 		if msgInfo.TaskErrNum >= config.SendNum {
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的发送错误次数以达到发送条数"}, taskInfo.Uid)
+			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 			continue
 		}
 

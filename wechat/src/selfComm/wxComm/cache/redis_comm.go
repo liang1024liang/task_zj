@@ -244,7 +244,9 @@ func GetSchedule(uid, key2 string) string {
 // ======================================================================================================================
 // 设备的发送条数
 func IncDeviceSendMsgNum(device, phone string, inc int64) {
-	redisDeal.RedisSendHincrby(redisKeys.GetDeviceSendMsgNumKey(device), phone, inc, 12*60*60)
+	key := redisKeys.GetDeviceSendMsgNumKey(device)
+	redisDeal.RedisDoHincrby(key, phone, inc)
+	redisDeal.RedisSendTtl(key, 12*60*60)
 }
 
 func GetDeviceSendMsgNum(device, phone string) int64 {
