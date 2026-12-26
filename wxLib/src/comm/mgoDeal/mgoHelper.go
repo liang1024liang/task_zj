@@ -8,6 +8,7 @@ import (
 	"gopkg.in/mgo.v2/bson"
 	"mframe/stat"
 	"time"
+	"strings"
 )
 
 //更新 inc
@@ -98,19 +99,38 @@ func UpInsert(dbName string, collName string, where map[string]interface{}, inDa
 
 //更新
 func Update(dbName string, collName string, updateData bson.M, whereData map[string]interface{}) error {
-	//logs.Debug("Mongo Update db==%s tb==%s where==%s data==%+v ", dbName, collName, whereData, updateData)
+
 	session := GetRealSession()
 	if session == nil {
-		logs.Error("GetRealSession  %s:%s, no session", dbName, collName)
+		logs.Error("GetRealSession %s:%s, no session", dbName, collName)
 		return errors.New("No MgoDb")
 	}
 	defer session.Close()
+
 	coll := session.DB(dbName).C(collName)
-	up := bson.M{"$set": updateData}
+
+	up := bson.M{}
+	setData := bson.M{}
+
+	for k, v := range updateData {
+		if strings.HasPrefix(k, "$") {
+			// MongoDB 更新操作符
+			up[k] = v
+		} else {
+			// 普通字段更新
+			setData[k] = v
+		}
+	}
+
+	if len(setData) > 0 {
+		up["$set"] = setData
+	}
+
 	_, err := coll.UpdateAll(whereData, up)
 	if err != nil {
 		return err
 	}
+
 	return nil
 }
 
