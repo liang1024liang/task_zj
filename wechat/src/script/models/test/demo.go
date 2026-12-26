@@ -23,7 +23,8 @@ func (this *DemoServer) getUid() string {
 }
 func (this *DemoServer) Demotwo(req *info.DemoReq, rsp *info.DemoRsp) *goError.ErrRsp {
 	logs.Info("进来了.....")
-	sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex("6b2fdd0f4da16112a5cba9e1")}, bson.M{"execution_time": time.Now().Unix(), "$inc": bson.M{"execution_num": 1}}, "6920bdd775493f174792f0c7")
+	err := sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex("6b2fdd0f4da16112a5cba9e1")}, bson.M{"execution_time": time.Now().Unix(), "$inc": bson.M{"execution_num": 1}}, "6920bdd775493f174792f0c7")
+	fmt.Println(err)
 	msgInfo := sendmsg.GetByIdSendMsgInfo("6b2fdd0f4da16112a5cba9e1", "6920bdd775493f174792f0c7")
 	fmt.Println(jsoniter.MarshalToString(msgInfo))
 	logs.Info("执行完成")
