@@ -78,6 +78,7 @@ func createSendMsgTask(t time.Time, lock string) {
 			if len(infos) <= 0 {
 				continue
 			}
+			logs.Info("createSendMsgTask：", len(infos))
 			for _, info := range infos {
 				config := cache.GetSendMsgTaskConfig(uid, taskConfig.TaskId)
 				if config.IsClose == 1 {
