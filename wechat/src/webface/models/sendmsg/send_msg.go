@@ -286,11 +286,11 @@ func (this *SendMsgServer) GetSendMsgInfoList(req *info.GetSendMsgInfoListReq, r
 		msgInfoList := sendmsg.GetListSendMsgInfo(bson.M{"task_id": req.TaskId}, -1, uid)
 		for _, msgInfo := range msgInfoList {
 			up := bson.M{}
-			count := cache.GetSendMsgTaskInfoCount(cache.SuccessNum, msgInfo.TaskId, msgInfo.DeviceId)
+			count := cache.GetSendMsgTaskInfoCount(cache.SuccessNum, msgInfo.TaskId, msgInfo.DeviceId+"|"+msgInfo.Phone)
 			if msgInfo.SucessNum != count {
 				up["sucess_num"] = count
 			}
-			count10 := cache.GetSendMsgTaskInfoCount(cache.ArrivedNum, msgInfo.TaskId, msgInfo.DeviceId)
+			count10 := cache.GetSendMsgTaskInfoCount(cache.ArrivedNum, msgInfo.TaskId, msgInfo.DeviceId+"|"+msgInfo.Phone)
 			up["arrived_num"] = count10
 			if len(up) > 0 {
 				sendmsg.UpSendMsgInfo(bson.M{"_id": msgInfo.Id}, up, uid)
