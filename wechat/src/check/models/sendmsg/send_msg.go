@@ -88,7 +88,7 @@ func createSendMsgTask(t time.Time, lock string) {
 				}
 				num := cache.GetDeviceSendMsgNum(info.DeviceId, info.Phone)
 				if num >= config.SendNum {
-					sendmsg.UpSendMsgInfo(bson.M{"_id": info.Id}, bson.M{"status": int64(5), "reason": "此账号的今日发送条数已满" + utils.IntToStr(num)}, uid)
+					sendmsg.UpSendMsgInfo(bson.M{"_id": info.Id}, bson.M{"status": int64(5), "send_status": int64(2), "reason": "此账号的今日发送条数已满" + utils.IntToStr(num)}, uid)
 					continue
 				}
 
@@ -135,7 +135,7 @@ func doSendMsg(t time.Time, lock string) {
 
 		num := cache.GetDeviceSendMsgNum(taskInfo.DeviceId, taskInfo.Phone)
 		if num >= config.SendNum {
-			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的今日发送条数已满"}, taskInfo.Uid)
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(5), "send_status": int64(2), "reason": "此账号的今日发送条数已满"}, taskInfo.Uid)
 			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 			continue
 		}
@@ -146,7 +146,7 @@ func doSendMsg(t time.Time, lock string) {
 			continue
 		}
 		if msgInfo.TaskErrNum >= config.SendNum {
-			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的发送错误次数以达到发送条数"}, taskInfo.Uid)
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(5), "send_status": int64(2), "reason": "此账号的发送错误次数以达到发送条数"}, taskInfo.Uid)
 			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 			continue
 		}
@@ -169,8 +169,8 @@ func doSendMsg(t time.Time, lock string) {
 				if taskInfo.TaskId != "" {
 					config.Status = 2
 					cache.SetSendMsgTaskConfig(taskInfo.Uid, taskInfo.TaskId, config)
-					sendmsg.UpSendMsgInfo(bson.M{"task_id": bson.ObjectIdHex(taskInfo.TaskId), "status": int64(2)}, bson.M{"status": int64(5), "reason": "粉丝数据不足"}, taskInfo.Uid)
-					sendmsg.UpSendMsgTask(bson.M{"task_id": bson.ObjectIdHex(taskInfo.TaskId)}, bson.M{"status": int64(5), "reason": "粉丝数据不足"}, taskInfo.Uid)
+					sendmsg.UpSendMsgInfo(bson.M{"task_id": bson.ObjectIdHex(taskInfo.TaskId), "status": int64(2)}, bson.M{"status": int64(5), "send_status": int64(2), "reason": "粉丝数据不足"}, taskInfo.Uid)
+					sendmsg.UpSendMsgTask(bson.M{"task_id": bson.ObjectIdHex(taskInfo.TaskId)}, bson.M{"status": int64(5), "send_status": int64(2), "reason": "粉丝数据不足"}, taskInfo.Uid)
 					cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 					cache.DelTaskDeviceErrSendMsgNum(taskInfo.TaskId)
 					continue
