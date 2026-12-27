@@ -48,6 +48,18 @@ func TaskRun() {
 			}
 		}
 	}()
+
+	//检查任务是否完成
+	go func() {
+		time.Sleep(2 * time.Second)
+		var ticker = time.NewTicker(2 * time.Minute)
+		for {
+			select {
+			case t := <-ticker.C:
+				go checkTask(t)
+			}
+		}
+	}()
 }
 
 // 生成群发任务
@@ -193,6 +205,24 @@ func doSendMsg(t time.Time, lock string) {
 			}
 			event.AddSendmsgTask(event.TaskTypeUserSendMsg, taskInfo.DeviceId, e)
 			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
+		}
+	}
+}
+
+// 检查任务是否完成
+func checkTask(t time.Time) {
+	userList := admin.GetListAdminUser(bson.M{}, -1)
+	for _, user := range userList {
+		uid := user.Id.Hex()
+		sendTaskList := sendmsg.GetListSendMsgTask(bson.M{"status": int64(2)}, -1, uid)
+		for _, sendTask := range sendTaskList {
+			count := sendmsg.GetCountSendMsgInfo(bson.M{"task_id": sendTask.Id.Hex(), "status": int64(2)}, uid)
+			if count == 0 {
+				config := cache.GetSendMsgTaskConfig(uid, sendTask.Id.Hex())
+				config.Status = 2
+				cache.SetSendMsgTaskConfig(uid, sendTask.Id.Hex(), config)
+				sendmsg.UpSendMsgTask(bson.M{"_id": sendTask.Id}, bson.M{"status": int64(5)}, uid)
+			}
 		}
 	}
 }

@@ -29,10 +29,12 @@ func TaskTypeSendMsgEventHandler(msg *natsRpc.NatsMsg) int32 {
 
 	config := cache.GetSendMsgTaskConfig(req.Uid, req.SendMsgTaskId)
 	if config.IsClose == 1 {
+		cache.SaddDataPackList(req.Uid, req.DataPackId, req.Target)
 		cache.DelSendMsgTaskList(req.SendMsgTaskInfoId)
 		return natsRpc.ESMR_SUCCEED
 	}
 	if config.Status == 2 {
+		cache.SaddDataPackList(req.Uid, req.DataPackId, req.Target)
 		cache.DelSendMsgTaskList(req.SendMsgTaskInfoId)
 		return natsRpc.ESMR_SUCCEED
 	}
