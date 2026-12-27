@@ -116,47 +116,16 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 						}
 					}
 					msgInfo := sendmsg.GetOneSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, uid)
-					/*if msgInfo.ExecutionNum >= config.SendNum {
-						sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, bson.M{"status": int64(5), "reason": ""}, uid)
-						continue
-					}*/
-
 					if msgInfo.TaskErrNum >= config.SendNum {
 						sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, bson.M{"status": int64(5), "reason": "此账号的发送错误次数以达到发送条数"}, uid)
 						continue
 					}
-
 					if msgInfo.DeviceId != "" {
 						//旧的设备
 						if msgInfo.Status == 2 || msgInfo.Status == 3 || msgInfo.Status == 5 {
 							continue
 						}
-						err := sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, bson.M{"status": int64(2)}, uid)
-						if err != nil {
-							taskInfo := cache.GetSendMsgTaskInfo(msgInfo.Id.Hex())
-							if taskInfo.DeviceId != "" {
-								continue
-							}
-							//添加执行任务缓存
-							tmp := &cache.SendMsgTaskInfo{}
-							tmp.Uid = uid
-							tmp.TaskId = config.TaskId
-							tmp.DeviceId = item.DeviceID
-							tmp.Phone = item.Phone
-							tmp.TaskInfoId = msgInfo.Id.Hex()
-
-							now := time.Now().Unix()
-							nextTime := msgInfo.ExecutionTime + config.IntervalTime*60
-
-							if nextTime <= now {
-								tmp.NextTime = now
-							} else {
-								tmp.NextTime = nextTime
-							}
-
-							cache.SetSendMsgTaskList(tmp)
-						}
-
+						sendmsg.UpSendMsgInfo(bson.M{"task_id": config.TaskId, "deviceId": item.DeviceID, "phone": item.Phone}, bson.M{"status": int64(2)}, uid)
 					} else {
 						//新增设备
 						tmp2 := &sendmsg.SendMsgInfo{}
@@ -166,6 +135,7 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 						tmp2.Phone = item.Phone
 						tmp2.Status = 2
 						tmp2.SendNum = config.SendNum
+						tmp2.SendStatus = 1
 						sendmsg.AddSendMsgInfo(tmp2, uid)
 						//添加执行任务缓存
 						tmp := &cache.SendMsgTaskInfo{}

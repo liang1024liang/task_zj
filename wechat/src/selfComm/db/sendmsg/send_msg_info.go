@@ -17,6 +17,7 @@ type SendMsgInfo struct {
 	SendNum       int64         `json:"send_num" bson:"send_num"`             //发送数量
 	SucessNum     int64         `json:"sucess_num" bson:"sucess_num"`         //已完成数量
 	Status        int64         `json:"status" bson:"status"`                 //任务状态 1-创建成功 2-执行中 3-关闭任务 4-停止群发 5-已完成
+	SendStatus    int64         `json:"send_status" bson:"send_status"`       //发送任务状态 1-执行中 2-完成
 	ArrivedNum    int64         `json:"arrived_num" bson:"arrived_num"`       //已送达
 	Reason        string        `json:"reason" bson:"reason"`                 //原因
 	ExecutionTime int64         `json:"execution_time" bson:"execution_time"` //任务执行时间

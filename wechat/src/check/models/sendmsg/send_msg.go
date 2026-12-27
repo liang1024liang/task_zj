@@ -5,13 +5,33 @@ import (
 	"github.com/astaxie/beego/logs"
 	jsoniter "github.com/json-iterator/go"
 	"gopkg.in/mgo.v2/bson"
+	"selfComm/db/admin"
 	"selfComm/db/device"
 	"selfComm/db/sendmsg"
 	"selfComm/wxComm/cache"
 	"time"
+	"utils"
 )
 
 func TaskRun() {
+
+	go func() {
+		//生成群发任务
+		time.Sleep(2 * time.Second)
+		var ticker = time.NewTicker(30 * time.Second)
+		for {
+			select {
+			case t := <-ticker.C:
+				val := GetStaticData("createSendMsgTask")
+				if val != "" {
+					//正在执行
+					continue
+				}
+				go createSendMsgTask(t, "createSendMsgTask")
+			}
+		}
+	}()
+
 	go func() {
 		//群发任务-慢打
 		time.Sleep(2 * time.Second)
@@ -28,6 +48,69 @@ func TaskRun() {
 			}
 		}
 	}()
+}
+
+// 生成群发任务
+func createSendMsgTask(t time.Time, lock string) {
+	defer DelStaticData(lock)
+	SetStaticData(lock, lock)
+
+	where := bson.M{}
+	userList := admin.GetListAdminUser(where, -1)
+	for _, userInfo := range userList {
+		uid := userInfo.Id.Hex()
+		taskConfigs := cache.GetAllSendMsgTaskConfig(uid)
+		for _, taskConfig := range taskConfigs {
+			if taskConfig.IsClose == 1 {
+				continue
+			}
+			if taskConfig.Status == 2 {
+				continue
+			}
+			w := bson.M{}
+			w["task_id"] = taskConfig.TaskId
+			w["sucess_num"] = bson.M{"$lt": taskConfig.SendNum}
+			w["send_status"] = int64(2)
+			w["status"] = bson.M{"$in": []int64{2, 4}}
+			w["execution_time"] = bson.M{"$lte": time.Now().Unix() - taskConfig.IntervalTime*60}
+			w["task_err_num"] = bson.M{"$lte": taskConfig.SendNum}
+			infos := sendmsg.GetListSendMsgInfo(w, -1, uid)
+			if len(infos) <= 0 {
+				continue
+			}
+			for _, info := range infos {
+				config := cache.GetSendMsgTaskConfig(uid, taskConfig.TaskId)
+				if config.IsClose == 1 {
+					break
+				}
+				if config.Status == 2 {
+					break
+				}
+				num := cache.GetDeviceSendMsgNum(info.DeviceId, info.Phone)
+				if num >= config.SendNum {
+					sendmsg.UpSendMsgInfo(bson.M{"_id": info.Id}, bson.M{"status": int64(5), "reason": "此账号的今日发送条数已满" + utils.IntToStr(num)}, uid)
+					continue
+				}
+
+				deviceInfo := device.GetOneDeviceInfo(bson.M{"deviceId": info.DeviceId, "phone": info.Phone})
+				if deviceInfo.State == "background" && info.Phone != "" && (deviceInfo.SupportBanAppealState == "" || deviceInfo.SupportBanAppealState == "UNBANNED") {
+					//添加执行任务缓存
+					tmp := &cache.SendMsgTaskInfo{}
+					tmp.Uid = uid
+					tmp.TaskId = config.TaskId
+					tmp.DeviceId = info.DeviceId
+					tmp.Phone = info.Phone
+					tmp.TaskInfoId = info.Id.Hex()
+					tmp.NextTime = time.Now().Unix()
+					cache.SetSendMsgTaskList(tmp)
+				} else {
+					sendmsg.UpSendMsgInfo(bson.M{"_id": info.Id}, bson.M{"status": int64(4), "reason": "账号不可用"}, uid)
+					continue
+				}
+
+			}
+		}
+	}
 }
 
 // 群发任务-默认模式
@@ -50,10 +133,6 @@ func doSendMsg(t time.Time, lock string) {
 			continue
 		}
 
-		if taskInfo.NextTime > time.Now().Unix() {
-			continue
-		}
-
 		num := cache.GetDeviceSendMsgNum(taskInfo.DeviceId, taskInfo.Phone)
 		if num >= config.SendNum {
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的今日发送条数已满"}, taskInfo.Uid)
@@ -62,16 +141,10 @@ func doSendMsg(t time.Time, lock string) {
 		}
 
 		msgInfo := sendmsg.GetByIdSendMsgInfo(taskInfo.TaskInfoId, taskInfo.Uid)
-		/*if msgInfo.ExecutionNum >= config.SendNum {
-			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(5), "reason": ""}, taskInfo.Uid)
-			continue
-		}*/
-
 		if msgInfo.Status == 5 {
 			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 			continue
 		}
-
 		if msgInfo.TaskErrNum >= config.SendNum {
 			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(5), "reason": "此账号的发送错误次数以达到发送条数"}, taskInfo.Uid)
 			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
@@ -83,7 +156,7 @@ func doSendMsg(t time.Time, lock string) {
 		if info.State == "background" && info.Phone != "" && (info.SupportBanAppealState == "" || info.SupportBanAppealState == "UNBANNED") {
 			isSendMsg = true
 		} else {
-			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(4), "reason": info.State + "|" + info.SupportBanAppealState + "|" + info.Phone}, taskInfo.Uid)
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(4), "reason": "设备不可用"}, taskInfo.Uid)
 			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 			continue
 		}
