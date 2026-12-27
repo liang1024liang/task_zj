@@ -58,7 +58,7 @@ func doSendmsg(t time.Time) {
 		return
 	}
 	logs.Info("私发任务数量：", lkey)
-	num := 10
+	num := 20
 	for i := 0; i < num; i++ {
 		time.Sleep(4 * time.Millisecond)
 		str := redisDeal.RedisDoRpop(key)
