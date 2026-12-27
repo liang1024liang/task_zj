@@ -104,7 +104,7 @@ func createSendMsgTask(t time.Time, lock string) {
 					tmp.NextTime = time.Now().Unix()
 					cache.SetSendMsgTaskList(tmp)
 				} else {
-					sendmsg.UpSendMsgInfo(bson.M{"_id": info.Id}, bson.M{"status": int64(4), "reason": "账号不可用"}, uid)
+					sendmsg.UpSendMsgInfo(bson.M{"_id": info.Id}, bson.M{"status": int64(4), "send_status": int64(2), "reason": "账号不可用"}, uid)
 					continue
 				}
 
@@ -156,7 +156,7 @@ func doSendMsg(t time.Time, lock string) {
 		if info.State == "background" && info.Phone != "" && (info.SupportBanAppealState == "" || info.SupportBanAppealState == "UNBANNED") {
 			isSendMsg = true
 		} else {
-			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(4), "reason": "设备不可用"}, taskInfo.Uid)
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(taskInfo.TaskInfoId)}, bson.M{"status": int64(4), "send_status": int64(2), "reason": "设备不可用"}, taskInfo.Uid)
 			cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 			continue
 		}
