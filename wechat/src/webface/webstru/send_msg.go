@@ -46,20 +46,21 @@ type GetSendMsgInfoListRsp struct {
 	List  []*GetSendMsgInfoListInfo `json:"list"`
 }
 type GetSendMsgInfoListInfo struct {
-	Id            string  `json:"id"`
-	DeviceId      string  `json:"deviceId"`        //账号
-	Phone         string  `json:"phone"`           //手机号
-	SucessNum     int64   `json:"sucess_num"`      //已完成数量
-	SendNum       int64   `json:"send_num"`        //账号的群发条数
-	ReadRate      float64 `json:"read_rate"`       //已读率
-	ReplyRate     float64 `json:"reply_rate"`      //回复率
-	Status        int64   `json:"status"`          //任务状态 1-创建成功 2-执行中 3-关闭任务 3-停止群发 4-已完成
-	ReceiveMsgNum int64   `json:"receive_msg_num"` //接受消息总数
-	ArrivedNum    int64   `json:"arrived_num"`     //已送达
-	Reason        string  `json:"reason"`          //原因
-	ExecutionTime int64   `json:"execution_time"`  //任务执行时间
-	ExecutionNum  int64   `json:"execution_num"`   //任务数量
-	TaskErrNum    int64   `json:"task_err_num"`    //任务错误次数
+	Id              string  `json:"id"`
+	DeviceId        string  `json:"deviceId"`          //账号
+	Phone           string  `json:"phone"`             //手机号
+	SucessNum       int64   `json:"sucess_num"`        //已完成数量
+	SendNum         int64   `json:"send_num"`          //账号的群发条数
+	ReadRate        float64 `json:"read_rate"`         //已读率
+	ReplyRate       float64 `json:"reply_rate"`        //回复率
+	Status          int64   `json:"status"`            //任务状态 1-创建成功 2-执行中 3-关闭任务 3-停止群发 4-已完成
+	ReceiveMsgNum   int64   `json:"receive_msg_num"`   //接受消息总数
+	ArrivedNum      int64   `json:"arrived_num"`       //已送达
+	Reason          string  `json:"reason"`            //原因
+	ExecutionTime   int64   `json:"execution_time"`    //任务执行时间
+	ExecutionNum    int64   `json:"execution_num"`     //任务数量
+	TaskErrNum      int64   `json:"task_err_num"`      //任务错误次数
+	DeviceSendCount int64   `json:"device_send_count"` //账号发送条数
 }
 
 type AddSendMsgTaskReq struct {

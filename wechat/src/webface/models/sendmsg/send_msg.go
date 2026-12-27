@@ -278,6 +278,7 @@ func (this *SendMsgServer) GetSendMsgInfoList(req *info.GetSendMsgInfoListReq, r
 		if p, ok := data["task_err_num"]; ok {
 			tmp.TaskErrNum = utils.GetInt64(p)
 		}
+		tmp.DeviceSendCount = cache.GetDeviceSendMsgNum(tmp.DeviceId, tmp.Phone)
 		rsp.List = append(rsp.List, tmp)
 	}
 
