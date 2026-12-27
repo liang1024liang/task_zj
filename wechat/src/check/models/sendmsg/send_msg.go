@@ -168,10 +168,7 @@ func doSendMsg(t time.Time, lock string) {
 			target = cache.SpopDataPackList(taskInfo.Uid, config.DataPackId)
 			if target == "" {
 				if taskInfo.TaskId != "" {
-					config.Status = 2
-					cache.SetSendMsgTaskConfig(taskInfo.Uid, taskInfo.TaskId, config)
-					sendmsg.UpSendMsgInfo(bson.M{"task_id": bson.ObjectIdHex(taskInfo.TaskId), "status": int64(2)}, bson.M{"status": int64(5), "send_status": int64(2), "reason": "粉丝数据不足"}, taskInfo.Uid)
-					sendmsg.UpSendMsgTask(bson.M{"task_id": bson.ObjectIdHex(taskInfo.TaskId)}, bson.M{"status": int64(5), "send_status": int64(2), "reason": "粉丝数据不足"}, taskInfo.Uid)
+					sendmsg.UpSendMsgInfo(bson.M{"task_id": taskInfo.TaskId, "status": int64(2)}, bson.M{"status": int64(5), "send_status": int64(2), "reason": "粉丝数据不足"}, taskInfo.Uid)
 					cache.DelSendMsgTaskList(taskInfo.TaskInfoId)
 					cache.DelTaskDeviceErrSendMsgNum(taskInfo.TaskId)
 					continue
