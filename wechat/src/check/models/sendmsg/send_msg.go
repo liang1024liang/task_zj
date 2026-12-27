@@ -18,7 +18,7 @@ func TaskRun() {
 	go func() {
 		//生成群发任务
 		time.Sleep(2 * time.Second)
-		var ticker = time.NewTicker(30 * time.Second)
+		var ticker = time.NewTicker(5 * time.Minute)
 		for {
 			select {
 			case t := <-ticker.C:
