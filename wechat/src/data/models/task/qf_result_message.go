@@ -41,36 +41,40 @@ func AccountMessageResultEventHandler(msg *natsRpc.NatsMsg) int32 {
 
 	//发送结果已完成
 	if req.State == "SUCCEEDED" && req.Status == 4 && req.DeliveryState == "sent" {
-		record.MsgStatus = 1
-		record.Status = 3
-		if record.IsArrived != 2 {
-			//添加设备发送条数
-			cache.IncDeviceSendMsgNum(record.DeviceId, record.Phone, 1)
-			cache.IncTaskSendMsgNum(record.TaskId, 1)
-			cache.IncSendMsgTaskCount(cache.SuccessNum, record.TaskId, 1)
-			count := cache.IncSendMsgTaskInfoCount(cache.SuccessNum, record.TaskId, record.DeviceId+"|"+record.Phone, 1)
-			if record.SendNum <= count {
-				sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(5), "sucess_num": count}, record.Uid)
+		if record.Status != 3 {
+			record.MsgStatus = 1
+			record.Status = 3
+			if record.IsArrived != 2 {
+				//添加设备发送条数
+				cache.IncDeviceSendMsgNum(record.DeviceId, record.Phone, 1)
+				cache.IncTaskSendMsgNum(record.TaskId, 1)
+				cache.IncSendMsgTaskCount(cache.SuccessNum, record.TaskId, 1)
+				count := cache.IncSendMsgTaskInfoCount(cache.SuccessNum, record.TaskId, record.DeviceId+"|"+record.Phone, 1)
+				if record.SendNum <= count {
+					sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(5), "sucess_num": count}, record.Uid)
+				}
 			}
 		}
 	}
 
 	//发送结果已送达
 	if req.State == "SUCCEEDED" && req.Status == 5 && req.DeliveryState == "delivered" {
-		record.MsgStatus = 1
-		record.IsArrived = 2
-		cache.IncSendMsgTaskCount(cache.ArrivedNum, record.TaskId, 1)
-		cache.IncSendMsgTaskInfoCount(cache.ArrivedNum, record.TaskId, record.DeviceId+"|"+record.Phone, 1)
-		if record.Status != 3 {
-			//添加设备发送条数
-			cache.IncDeviceSendMsgNum(record.DeviceId, record.Phone, 1)
-			cache.IncTaskSendMsgNum(record.TaskId, 1)
+		if record.IsArrived != 2 {
+			record.MsgStatus = 1
+			record.IsArrived = 2
+			cache.IncSendMsgTaskCount(cache.ArrivedNum, record.TaskId, 1)
+			cache.IncSendMsgTaskInfoCount(cache.ArrivedNum, record.TaskId, record.DeviceId+"|"+record.Phone, 1)
+			if record.Status != 3 {
+				//添加设备发送条数
+				cache.IncDeviceSendMsgNum(record.DeviceId, record.Phone, 1)
+				cache.IncTaskSendMsgNum(record.TaskId, 1)
 
-			record.Status = 3
-			cache.IncSendMsgTaskCount(cache.SuccessNum, record.TaskId, 1)
-			count := cache.IncSendMsgTaskInfoCount(cache.SuccessNum, record.TaskId, record.DeviceId+"|"+record.Phone, 1)
-			if record.SendNum <= count {
-				sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(5), "sucess_num": count}, record.Uid)
+				record.Status = 3
+				cache.IncSendMsgTaskCount(cache.SuccessNum, record.TaskId, 1)
+				count := cache.IncSendMsgTaskInfoCount(cache.SuccessNum, record.TaskId, record.DeviceId+"|"+record.Phone, 1)
+				if record.SendNum <= count {
+					sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(5), "sucess_num": count}, record.Uid)
+				}
 			}
 		}
 	}
