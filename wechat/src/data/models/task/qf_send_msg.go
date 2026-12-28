@@ -37,7 +37,7 @@ func TaskTypeSendMsgEventBackHandler(msg *natsRpc.NatsMsg) int32 {
 		//失败
 		record := cache.GetSendMsgRecordInfo(req.SendMsgTaskId, req.ClientReqId)
 		if record.Uid != "" {
-			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"reason": rsp.Message, "$inc": bson.M{"task_err_num": 1}}, record.Uid)
+			sendmsg.UpSendMsgInfo(bson.M{"_id": bson.ObjectIdHex(record.TaskInfoId)}, bson.M{"status": int64(4), "reason": rsp.Message, "$inc": bson.M{"task_err_num": 1}}, record.Uid)
 			record.Status = 2
 			//把数据还回去
 			if record.DataPackId != "" {

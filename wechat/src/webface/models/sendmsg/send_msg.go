@@ -65,28 +65,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 	toString, _ := jsoniter.MarshalToString(req.MaterialList)
 	tmp1.MaterialListStr = toString
 	sendmsg.AddSendMsgTask(tmp1, uid)
-
-	cacheTmp := &cache.SendMsgTaskConfig{}
 	taskId := tmp1.Id.Hex()
-	cacheTmp.TaskId = taskId
-	cacheTmp.DataPackId = req.DataPackId
-	cacheTmp.GroupId = req.GroupId
-	cacheTmp.SendNum = req.SendNum
-	cacheTmp.SendSumNum = req.SendNum * tmp1.AccountNum
-	cacheTmp.IntervalTime = req.IntervalTime
-	cacheTmp.Uid = uid
-	cacheTmp.Status = 1
-	for _, material := range req.MaterialList {
-		ma := cache.Material{
-			MaterialId: material.MaterialId,
-			Content:    material.Content,
-			Type:       material.Type,
-			Remark:     material.Remark,
-		}
-		cacheTmp.MaterialList = append(cacheTmp.MaterialList, ma)
-	}
-	cache.SetSendMsgTaskConfig(uid, tmp1.Id.Hex(), cacheTmp)
-
 	//添加群发详情
 	for _, deviceInfo := range accList {
 		tmp2 := &sendmsg.SendMsgInfo{}
@@ -109,6 +88,26 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 		tmp.NextTime = time.Now().Unix()
 		cache.SetSendMsgTaskList(tmp)
 	}
+
+	cacheTmp := &cache.SendMsgTaskConfig{}
+	cacheTmp.TaskId = taskId
+	cacheTmp.DataPackId = req.DataPackId
+	cacheTmp.GroupId = req.GroupId
+	cacheTmp.SendNum = req.SendNum
+	cacheTmp.SendSumNum = req.SendNum * tmp1.AccountNum
+	cacheTmp.IntervalTime = req.IntervalTime
+	cacheTmp.Uid = uid
+	cacheTmp.Status = 1
+	for _, material := range req.MaterialList {
+		ma := cache.Material{
+			MaterialId: material.MaterialId,
+			Content:    material.Content,
+			Type:       material.Type,
+			Remark:     material.Remark,
+		}
+		cacheTmp.MaterialList = append(cacheTmp.MaterialList, ma)
+	}
+	cache.SetSendMsgTaskConfig(uid, tmp1.Id.Hex(), cacheTmp)
 
 	return nil
 }
