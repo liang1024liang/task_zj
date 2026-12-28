@@ -83,7 +83,7 @@ func createSendMsgTask(t time.Time, lock string) {
 			w["task_id"] = taskConfig.TaskId
 			w["sucess_num"] = bson.M{"$lt": taskConfig.SendNum}
 			w["send_status"] = int64(2)
-			w["status"] = bson.M{"$in": []int64{2, 4}}
+			w["status"] = int64(2)
 			w["execution_time"] = bson.M{"$lte": time.Now().Unix() - taskConfig.IntervalTime*60}
 			w["task_err_num"] = bson.M{"$lte": taskConfig.SendNum}
 			infos := sendmsg.GetListSendMsgInfo(w, -1, uid)
