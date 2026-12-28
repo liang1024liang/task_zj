@@ -136,6 +136,7 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 						tmp2.Status = 2
 						tmp2.SendNum = config.SendNum
 						tmp2.SendStatus = 1
+						tmp2.AccountType = 2
 						sendmsg.AddSendMsgInfo(tmp2, uid)
 						//添加执行任务缓存
 						tmp := &cache.SendMsgTaskInfo{}

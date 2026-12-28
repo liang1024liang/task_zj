@@ -97,6 +97,7 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 		tmp2.Status = 2
 		tmp2.SendNum = req.SendNum
 		tmp2.SendStatus = 1
+		tmp2.AccountType = 1
 		sendmsg.AddSendMsgInfo(tmp2, uid)
 		//添加执行任务缓存
 		tmp := &cache.SendMsgTaskInfo{}
