@@ -22,8 +22,8 @@ func (this *DemoServer) getUid() string {
 }
 func (this *DemoServer) Demotwo(req *info.DemoReq, rsp *info.DemoRsp) *goError.ErrRsp {
 	logs.Info("进来了.....")
-	sendmsg.UpSendMsgInfo(bson.M{"status": int64(5)}, bson.M{"status": int64(2), "send_status": int64(2), "reason": ""}, "6920bdd775493f174792f0c7")
 	listSendMsgInfo := sendmsg.GetListSendMsgInfo(bson.M{"status": int64(5)}, -1, "6920bdd775493f174792f0c7")
+	sendmsg.UpSendMsgInfo(bson.M{"status": int64(5)}, bson.M{"status": int64(2), "send_status": int64(1), "reason": ""}, "6920bdd775493f174792f0c7")
 	for _, msg := range listSendMsgInfo {
 		tmp := &cache.SendMsgTaskInfo{}
 		tmp.Uid = "6920bdd775493f174792f0c7"
