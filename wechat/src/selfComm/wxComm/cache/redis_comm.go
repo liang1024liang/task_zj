@@ -183,7 +183,7 @@ func DelSendMsgRecordInfo(taskId string) {
 // =================================================
 // acc_target 对应的TaskId
 func SetAccTargetTaskId(clientReqId, taskId string) {
-	redisDeal.RedisSendHSet(redisKeys.GetAccTargetTaskIdKey(), clientReqId, taskId, 60*60)
+	redisDeal.RedisSendHSet(redisKeys.GetAccTargetTaskIdKey(), clientReqId, taskId, 30*60)
 }
 
 func GetSetAccTargetTaskIdInfo(clientReqId string) string {

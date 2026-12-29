@@ -49,6 +49,7 @@ func clearData(t time.Time) {
 		w8["itime"] = bson.M{"$lt": time.Now().Unix() - 60*60*24*2}
 		task := sendmsg.GetListSendMsgTask(w8, -1, uid)
 		for _, item := range task {
+			cache.DelSendMsgRecordInfo(item.Id.Hex())
 			cache.DelSendMsgTaskConfig(uid, item.Id.Hex())
 			cache.DelTaskSendMsgNum(item.Id.Hex())
 			cache.DelTaskDeviceErrSendMsgNum(item.Id.Hex())
