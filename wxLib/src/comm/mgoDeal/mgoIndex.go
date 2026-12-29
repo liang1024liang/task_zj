@@ -40,6 +40,8 @@ func SetMongoIndex(dbName string, collName string) {
 		AdminRoleInfo(dbName, collName)
 	case tableName.GetTableAdminMenuInfo(): //菜单
 		AdminMenuInfo(dbName, collName)
+	case tableName.GetTableSendMsgInfoListInfo(): //发送详情
+		SendMsgInfo(dbName, collName)
 	default:
 
 	}
