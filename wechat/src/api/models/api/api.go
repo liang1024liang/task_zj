@@ -137,16 +137,18 @@ func (this *ApiServer) Api(req *info.ApiReq, rsp *info.NullRsp) *goError.ErrRsp 
 						tmp2.SendNum = config.SendNum
 						tmp2.SendStatus = 1
 						tmp2.AccountType = 2
-						sendmsg.AddSendMsgInfo(tmp2, uid)
-						//添加执行任务缓存
-						tmp := &cache.SendMsgTaskInfo{}
-						tmp.Uid = uid
-						tmp.TaskId = config.TaskId
-						tmp.DeviceId = item.DeviceID
-						tmp.Phone = item.Phone
-						tmp.TaskInfoId = tmp2.Id.Hex()
-						tmp.NextTime = time.Now().Unix()
-						cache.SetSendMsgTaskList(tmp)
+						err := sendmsg.AddSendMsgInfo(tmp2, uid)
+						if err == nil {
+							//添加执行任务缓存
+							tmp := &cache.SendMsgTaskInfo{}
+							tmp.Uid = uid
+							tmp.TaskId = config.TaskId
+							tmp.DeviceId = item.DeviceID
+							tmp.Phone = item.Phone
+							tmp.TaskInfoId = tmp2.Id.Hex()
+							tmp.NextTime = time.Now().Unix()
+							cache.SetSendMsgTaskList(tmp)
+						}
 					}
 				}
 			}

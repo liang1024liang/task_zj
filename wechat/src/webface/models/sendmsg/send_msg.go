@@ -77,16 +77,18 @@ func (this *SendMsgServer) AddSendMsgTask(req *info.AddSendMsgTaskReq, rsp *info
 		tmp2.SendNum = req.SendNum
 		tmp2.SendStatus = 1
 		tmp2.AccountType = 1
-		sendmsg.AddSendMsgInfo(tmp2, uid)
-		//添加执行任务缓存
-		tmp := &cache.SendMsgTaskInfo{}
-		tmp.Uid = uid
-		tmp.TaskId = taskId
-		tmp.DeviceId = deviceInfo.DeviceId
-		tmp.Phone = deviceInfo.Phone
-		tmp.TaskInfoId = tmp2.Id.Hex()
-		tmp.NextTime = time.Now().Unix()
-		cache.SetSendMsgTaskList(tmp)
+		err := sendmsg.AddSendMsgInfo(tmp2, uid)
+		if err == nil {
+			//添加执行任务缓存
+			tmp := &cache.SendMsgTaskInfo{}
+			tmp.Uid = uid
+			tmp.TaskId = taskId
+			tmp.DeviceId = deviceInfo.DeviceId
+			tmp.Phone = deviceInfo.Phone
+			tmp.TaskInfoId = tmp2.Id.Hex()
+			tmp.NextTime = time.Now().Unix()
+			cache.SetSendMsgTaskList(tmp)
+		}
 	}
 
 	cacheTmp := &cache.SendMsgTaskConfig{}
