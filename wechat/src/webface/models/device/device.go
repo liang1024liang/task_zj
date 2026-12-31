@@ -249,7 +249,7 @@ func (this *DeviceServer) GetDevicesInfo(req *info.NullReq, rsp *info.GetDevices
 
 	bannedCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "supportBanAppealState": "BANNED"})
 	rsp.BannedNum = bannedCount
-	noLoginCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "onlineState": "online", "phone": ""})
+	noLoginCount := device.GetCountDeviceInfo(bson.M{"creator": uid, "onlineState": "online", "supportedActions": bson.M{"$regex": "send_message", "$options": "$i"}, "phone": ""})
 	rsp.NoLoginNum = noLoginCount
 
 	begin := utils.GetTimeBegin(time.Now().Unix())
