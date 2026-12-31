@@ -7,6 +7,7 @@ import (
 	"comm/tableName"
 	"fmt"
 	"github.com/astaxie/beego/logs"
+	jsoniter "github.com/json-iterator/go"
 	info "script/webstru"
 )
 
@@ -28,7 +29,7 @@ func (this *DemoServer) Demotwo(req *info.DemoReq, rsp *info.DemoRsp) *goError.E
 	table.DropIndex("deviceId_1_phone_1")
 	indexes, _ := table.Indexes()
 	for _, index := range indexes {
-		fmt.Println(index)
+		fmt.Println(jsoniter.MarshalToString(index))
 	}
 	logs.Info("执行完成")
 
