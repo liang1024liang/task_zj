@@ -26,7 +26,7 @@ func (this *DemoServer) Demotwo(req *info.DemoReq, rsp *info.DemoRsp) *goError.E
 	tb := tableName.GetTableSendMsgInfoListInfo()
 	session := mgoDeal.GetRealSession()
 	table := session.DB(db).C(tb)
-	table.DropIndex("deviceId_1_phone_1")
+	table.DropIndexName("deviceId_1_phone_1")
 	indexes, _ := table.Indexes()
 	for _, index := range indexes {
 		fmt.Println(jsoniter.MarshalToString(index))
