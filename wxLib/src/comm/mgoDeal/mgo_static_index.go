@@ -91,6 +91,7 @@ func SendMsgInfo(dbName string, collName string) {
 	indexs := []mgo.Index{}
 
 	sendMsgInfoindex := mgo.Index{}
+	sendMsgInfoindex.Key = append(sendMsgInfoindex.Key, "task_id")
 	sendMsgInfoindex.Key = append(sendMsgInfoindex.Key, "deviceId")
 	sendMsgInfoindex.Key = append(sendMsgInfoindex.Key, "phone")
 	sendMsgInfoindex.Background = true
